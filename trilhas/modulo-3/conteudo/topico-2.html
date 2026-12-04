@@ -1,321 +1,175 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estratégias de Backup | Trilha 3 | Oracle DBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary: '#C74634',
-            dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
           }
         }
-      }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    .dark body { background-color: #0f172a; }
-    /* Light mode - versêo colorida e vibrante */
-    html:not(.dark) body { background-color: #f0fdf4; }
-    html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
-    html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-    html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
-    html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
-    html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
-    html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
-    html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
-    html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
-    html:not(.dark) .text-neutral-400 { color: #047857 !important; }
-    html:not(.dark) .text-neutral-500 { color: #059669 !important; }
-    /* Navegaçêo no modo claro */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
-    /* Cores das trilhas - vibrantes */
-    html:not(.dark) .text-emerald-400 { color: #047857 !important; }
-    html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-    html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
-    html:not(.dark) .text-orange-400 { color: #c2410c !important; }
-    html:not(.dark) .text-red-400 { color: #b91c1c !important; }
-    html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
-    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-    /* Backgrounds coloridos - mais saturados */
-    html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
-    html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
-    html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
-    html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
-    html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
-    html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
-    html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
-    /* Bordas coloridas - mais fortes */
-    html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
-    html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
-    html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
-    html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
-    html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
-    html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
-    html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
-    /* Gradientes no modo claro */
-    html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
-    html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
-    html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
-    html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
-    html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
-    html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
-    html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
-    html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
-    /* Botões no modo claro */
-    html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
-    html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
-    html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
-    html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
-    html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
-    html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
-    pre code { border-radius: 0.5rem; }    /* Código no modo claro - fundo claro */
-    html:not(.dark) .hljs { background: #f1f5f9 !important; color: #1e293b !important; }
-    html:not(.dark) .hljs-comment { color: #64748b !important; }
-    html:not(.dark) .hljs-keyword { color: #7c3aed !important; }
-    html:not(.dark) .hljs-string { color: #059669 !important; }
-    html:not(.dark) .hljs-number { color: #ea580c !important; }
-    html:not(.dark) .hljs-built_in { color: #0891b2 !important; }
-    html:not(.dark) pre code { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; }
-    /* Textos dentro de cards no modo claro */
-    html:not(.dark) .text-sm { color: #1e293b !important; }
-    html:not(.dark) .text-xs { color: #475569 !important; }
-    html:not(.dark) p { color: #1e293b !important; }
-    html:not(.dark) li { color: #1e293b !important; }
-    html:not(.dark) code { color: #7c3aed !important; background: #f1f5f9 !important; }
-    /* Botões mais visíveis no modo claro */
-    html:not(.dark) .bg-dark-700 { background-color: #e2e8f0 !important; border: 1px solid #94a3b8 !important; }
-    html:not(.dark) .bg-dark-700:hover { background-color: #cbd5e1 !important; }
-    html:not(.dark) .bg-primary { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-primary/10 { background-color: #fee2e2 !important; }
-    html:not(.dark) .border-primary/30 { border-color: #f87171 !important; }
+  })(); </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Estratégias de Backup | Trilha 3 | Oracle DBA</title><script src="https://cdn.tailwindcss.com"></script><script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+colors: {
+primary: '#C74634',
+dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+}
+}
+}
+}
+</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script><style>
+body { font-family: 'Inter', sans-serif; }
+.dark body { background-color: #0f172a; }
+/* Light mode - versão colorida e vibrante */
+html:not(.dark) body { background-color: #f0fdf4; }
+html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
+html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
+html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
+html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
+html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
+html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
+html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
+html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
+html:not(.dark) .text-neutral-400 { color: #047857 !important; }
+html:not(.dark) .text-neutral-500 { color: #059669 !important; }
+/* Navegação no modo claro */
+html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
+/* Cores das trilhas - vibrantes */
+html:not(.dark) .text-emerald-400 { color: #047857 !important; }
+html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
+html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
+html:not(.dark) .text-orange-400 { color: #c2410c !important; }
+html:not(.dark) .text-red-400 { color: #b91c1c !important; }
+html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
+html:not(.dark) .text-amber-400 { color: #b45309 !important; }
+/* Backgrounds coloridos - mais saturados */
+html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
+html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
+html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
+html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
+html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
+html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
+html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
+/* Bordas coloridas - mais fortes */
+html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
+html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
+html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
+html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
+html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
+html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
+html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
+/* Gradientes no modo claro */
+html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
+html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
+html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
+html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
+html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
+html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
+html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
+html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
+/* Botões no modo claro */
+html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
+html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
+html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
+html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
+html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
+html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
+html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
+pre code { border-radius: 0.5rem; }    /* Código no modo claro - fundo claro */
+html:not(.dark) .hljs { background: #f1f5f9 !important; color: #1e293b !important; }
+html:not(.dark) .hljs-comment { color: #64748b !important; }
+html:not(.dark) .hljs-keyword { color: #7c3aed !important; }
+html:not(.dark) .hljs-string { color: #059669 !important; }
+html:not(.dark) .hljs-number { color: #ea580c !important; }
+html:not(.dark) .hljs-built_in { color: #0891b2 !important; }
+html:not(.dark) pre code { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; }
+/* Textos dentro de cards no modo claro */
+html:not(.dark) .text-sm { color: #1e293b !important; }
+html:not(.dark) .text-xs { color: #475569 !important; }
+html:not(.dark) p { color: #1e293b !important; }
+html:not(.dark) li { color: #1e293b !important; }
+html:not(.dark) code { color: #7c3aed !important; background: #f1f5f9 !important; }
+/* Botões mais visíveis no modo claro */
+html:not(.dark) .bg-dark-700 { background-color: #e2e8f0 !important; border: 1px solid #94a3b8 !important; }
+html:not(.dark) .bg-dark-700:hover { background-color: #cbd5e1 !important; }
+html:not(.dark) .bg-primary { background-color: #dc2626 !important; }
+html:not(.dark) .bg-primary/10 { background-color: #fee2e2 !important; }
+html:not(.dark) .border-primary/30 { border-color: #f87171 !important; }
 
-    .hljs { background: #1e293b !important; padding: 1.5rem !important; }
-  
+.hljs { background: #1e293b !important; padding: 1.5rem !important; }
+
 /* === ARCKHÉ Responsive === */
 @media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
+body { font-size: 15px; }
+.wrap, .container, .maxw { padding: 0 1rem; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.nav, .menu { flex-wrap: wrap; }
+.btn, .cta { width: 100%; text-align: center; }
+.hero, .banner { padding: 2rem 1rem; }
+table { display: block; overflow-x: auto; }
+pre { font-size: 0.8rem; overflow-x: auto; }
+img, video { max-width: 100%; height: auto; }
 }
 @media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
+body { font-size: 14px; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.btn, .cta { padding: 0.7rem 1rem; }
 }
 @media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
+.wrap, .container { max-width: 1100px; margin: 0 auto; }
 }
 /* Viewport meta (se não existir) */
 
-</style>
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen">
-
-  <!-- Navigation -->
-  <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <a href="../../../index.html" class="flex items-center space-x-3">
-          <span class="text-2xl">🗄️</span>
-          <span class="text-xl font-bold text-primary">Oracle DBA</span>
-        </a>
-        <button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors">
-          <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-          </svg>
-          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="flex items-center gap-2 text-purple-400 text-sm mb-4">
-        <a href="../../../index.html" class="hover:underline">Início</a>
-        <span>/</span>
-        <a href="../index.html" class="hover:underline">Trilha 3</a>
-        <span>/</span>
-        <a href="index.html" class="hover:underline">Conteúdo</a>
-        <span>/</span>
-        <span>Tópico 2</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
-          <span class="text-2xl font-bold text-purple-400">2</span>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold">Estratégias de Backup</h1>
-          <p class="text-neutral-400">Full, incremental, differential, archivelog mode, retention policy</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-4xl mx-auto px-4 py-8">
-
-    <!-- Definiçêo -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📖</span>
-        </div>
-        <h2 class="text-xl font-bold text-purple-400">Definiçêo</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Tipos de Backup</h3>
-        
-        <div class="space-y-4">
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Full Backup (Completo)</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Copia todos os blocos de dados usados do banco. É independente de backups anteriores.
-              Permite restore completo sem necessidade de outros backups.
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li><strong>Vantagem:</strong> Restore mais rápido (um único backup)</li>
-              <li><strong>Desvantagem:</strong> Demora mais, ocupa mais espaço</li>
-              <li><strong>Uso:</strong> Base semanal ou quinzenal</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Incremental Level 0</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Similar ao full backup, mas serve como base para backups incrementais Level 1.
-              Copia todos os blocos usados e habilita estratégia incremental.
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li><strong>Diferença do Full:</strong> Pode ser base de incrementais</li>
-              <li><strong>Uso:</strong> Início de ciclo de backup incremental</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Incremental Level 1 (Diferencial)</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Copia apenas blocos alterados desde o último backup incremental (Level 1 ou 0).
-              Mais rápido e econômico que full backup.
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li><strong>Vantagem:</strong> Rápido, economiza espaço</li>
-              <li><strong>Desvantagem:</strong> Restore mais complexo (precisa da cadeia)</li>
-              <li><strong>Uso:</strong> Backup diário</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Incremental Level 1 Cumulativo</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Copia todos os blocos alterados desde o último Level 0.
-              Ignora Level 1 anteriores.
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li><strong>Vantagem:</strong> Restore mais simples (só Level 0 + último Level 1)</li>
-              <li><strong>Desvantagem:</strong> Maior que Level 1 diferencial</li>
-              <li><strong>Uso:</strong> Quando restore speed > backup speed</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">ARCHIVELOG Mode</h3>
-        
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-purple-400">ARCHIVELOG mode</strong> é essencial para recuperaçêo completa.
-          Quando o redo log é preenchido, Oracle arquiva-o antes de reutilizá-lo.
-        </p>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-red-400 mb-2">NOARCHIVELOG (Padrêo)</h4>
-            <ul class="text-neutral-300 text-sm space-y-1">
-              <li>✗ Sem ponto de recuperaçêo no tempo</li>
-              <li>✗ Apenas backup offline (cold)</li>
-              <li>✗ Perda de dados entre backups</li>
-              <li>✓ Usado apenas para dev/test</li>
-            </ul>
-          </div>
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">ARCHIVELOG (Produçêo)</h4>
-            <ul class="text-neutral-300 text-sm space-y-1">
-              <li>✓ Point-in-time recovery</li>
-              <li>✓ Backup online (hot)</li>
-              <li>✓ Zero data loss (com DataGuard)</li>
-              <li>✓ Obrigatório para produçêo</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Retention Policy</h3>
-        
-        <p class="text-neutral-300 mb-4">
-          Define por quanto tempo manter backups antes de considerá-los obsoletos.
-        </p>
-
-        <div class="space-y-3">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">Recovery Window</h4>
-            <p class="text-neutral-300 text-sm">
-              <code class="bg-dark-900 px-2 py-1 rounded">CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;</code><br>
-              Mantém backups necessários para recuperar banco nos últimos N dias.
-            </p>
-          </div>
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">Redundancy</h4>
-            <p class="text-neutral-300 text-sm">
-              <code class="bg-dark-900 px-2 py-1 rounded">CONFIGURE RETENTION POLICY TO REDUNDANCY 2;</code><br>
-              Mantém N cópias de cada backup antes de considerar obsoleto.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Aplicaçêo Prática -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🛠️</span>
-        </div>
-        <h2 class="text-xl font-bold text-emerald-400">Aplicaçêo Prática</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Ativando ARCHIVELOG Mode</h3>
-
-        <pre><code class="language-sql">-- Verificar modo atual
+/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style></head><body class="bg-dark-900 text-neutral-100 min-h-screen"><!-- Navigation --><nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"><div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex justify-between items-center h-16"><a href="../../../index.html" class="flex items-center space-x-3"><span class="text-2xl">🗄️</span><span class="text-xl font-bold text-primary">Oracle DBA</span></a><button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors"><svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg><svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button></div></div></nav><!-- Header --><header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600"><div class="max-w-4xl mx-auto px-4"><div class="flex items-center gap-2 text-purple-400 text-sm mb-4"><a href="../../../index.html" class="hover:underline">Início</a><span>/</span><a href="../index.html" class="hover:underline">Trilha 3</a><span>/</span><a href="index.html" class="hover:underline">Conteúdo</a><span>/</span><span>Tópico 2</span></div><div class="flex items-center gap-4"><div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center"><span class="text-2xl font-bold text-purple-400">2</span></div><div><h1 class="text-2xl font-bold">Estratégias de Backup</h1><p class="text-neutral-400">Full, incremental, differential, archivelog mode, retention policy</p></div></div></div></header><!-- Main Content --><main class="max-w-4xl mx-auto px-4 py-8"><!-- Definição --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📖</span></div><h2 class="text-xl font-bold text-purple-400">Definição</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Tipos de Backup</h3><div class="space-y-4"><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Full Backup (Completo)</h4><p class="text-neutral-300 text-sm mb-2">
+Copia todos os blocos de dados usados do banco. É independente de backups anteriores.
+Permite restore completo sem necessidade de outros backups.
+</p><ul class="list-disc list-inside text-neutral-400 text-sm"><li><strong>Vantagem:</strong> Restore mais rápido (um único backup)</li><li><strong>Desvantagem:</strong> Demora mais, ocupa mais espaço</li><li><strong>Uso:</strong> Base semanal ou quinzenal</li></ul></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Incremental Level 0</h4><p class="text-neutral-300 text-sm mb-2">
+Similar ao full backup, mas serve como base para backups incrementais Level 1.
+Copia todos os blocos usados e habilita estratégia incremental.
+</p><ul class="list-disc list-inside text-neutral-400 text-sm"><li><strong>Diferença do Full:</strong> Pode ser base de incrementais</li><li><strong>Uso:</strong> Início de ciclo de backup incremental</li></ul></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Incremental Level 1 (Diferencial)</h4><p class="text-neutral-300 text-sm mb-2">
+Copia apenas blocos alterados desde o último backup incremental (Level 1 ou 0).
+Mais rápido e econômico que full backup.
+</p><ul class="list-disc list-inside text-neutral-400 text-sm"><li><strong>Vantagem:</strong> Rápido, economiza espaço</li><li><strong>Desvantagem:</strong> Restore mais complexo (precisa da cadeia)</li><li><strong>Uso:</strong> Backup diário</li></ul></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Incremental Level 1 Cumulativo</h4><p class="text-neutral-300 text-sm mb-2">
+Copia todos os blocos alterados desde o último Level 0.
+Ignora Level 1 anteriores.
+</p><ul class="list-disc list-inside text-neutral-400 text-sm"><li><strong>Vantagem:</strong> Restore mais simples (só Level 0 + último Level 1)</li><li><strong>Desvantagem:</strong> Maior que Level 1 diferencial</li><li><strong>Uso:</strong> Quando restore speed > backup speed</li></ul></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">ARCHIVELOG Mode</h3><p class="text-neutral-300 mb-4"><strong class="text-purple-400">ARCHIVELOG mode</strong> é essencial para recuperação completa.
+Quando o redo log é preenchido, Oracle arquiva-o antes de reutilizá-lo.
+</p><div class="grid md:grid-cols-2 gap-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-red-400 mb-2">NOARCHIVELOG (Padrão)</h4><ul class="text-neutral-300 text-sm space-y-1"><li>✗ Sem ponto de recuperação no tempo</li><li>✗ Apenas backup offline (cold)</li><li>✗ Perda de dados entre backups</li><li>✓ Usado apenas para dev/test</li></ul></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">ARCHIVELOG (Produção)</h4><ul class="text-neutral-300 text-sm space-y-1"><li>✓ Point-in-time recovery</li><li>✓ Backup online (hot)</li><li>✓ Zero data loss (com DataGuard)</li><li>✓ Obrigatório para produção</li></ul></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Retention Policy</h3><p class="text-neutral-300 mb-4">
+Define por quanto tempo manter backups antes de considerá-los obsoletos.
+</p><div class="space-y-3"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">Recovery Window</h4><p class="text-neutral-300 text-sm"><code class="bg-dark-900 px-2 py-1 rounded">CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;</code><br>
+Mantém backups necessários para recuperar banco nos últimos N dias.
+</p></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">Redundancy</h4><p class="text-neutral-300 text-sm"><code class="bg-dark-900 px-2 py-1 rounded">CONFIGURE RETENTION POLICY TO REDUNDANCY 2;</code><br>
+Mantém N cópias de cada backup antes de considerar obsoleto.
+</p></div></div></div></section><!-- Aplicação Prática --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div><h2 class="text-xl font-bold text-emerald-400">Aplicação Prática</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Ativando ARCHIVELOG Mode</h3><pre><code class="language-sql">-- Verificar modo atual
 SELECT LOG_MODE FROM V$DATABASE;
 
 -- Ativar ARCHIVELOG mode
@@ -332,23 +186,7 @@ ALTER SYSTEM SET LOG_ARCHIVE_FORMAT='arch_%t_%s_%r.arc' SCOPE=SPFILE;
 ALTER SYSTEM SWITCH LOGFILE;
 
 -- Verificar archivelogs gerados
-SELECT NAME, SEQUENCE#, FIRST_TIME FROM V$ARCHIVED_LOG ORDER BY FIRST_TIME DESC;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Estratégia de Backup Recomendada</h3>
-
-        <div class="bg-purple-900/20 rounded-lg p-4 mb-4">
-          <h4 class="font-semibold text-purple-400 mb-2">Estratégia Padrêo (7 dias de recuperaçêo)</h4>
-          <ul class="text-neutral-300 text-sm space-y-2">
-            <li><strong>Domingo:</strong> Incremental Level 0 (backup base)</li>
-            <li><strong>Segunda a Sábado:</strong> Incremental Level 1 (apenas alterações)</li>
-            <li><strong>Contínuo:</strong> Backup de archivelogs a cada hora</li>
-            <li><strong>Mensal:</strong> Backup Level 0 mantido por 1 ano</li>
-          </ul>
-        </div>
-
-        <pre><code class="language-bash">#!/bin/bash
+SELECT NAME, SEQUENCE#, FIRST_TIME FROM V$ARCHIVED_LOG ORDER BY FIRST_TIME DESC;</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Estratégia de Backup Recomendada</h3><div class="bg-purple-900/20 rounded-lg p-4 mb-4"><h4 class="font-semibold text-purple-400 mb-2">Estratégia Padrão (7 dias de recuperação)</h4><ul class="text-neutral-300 text-sm space-y-2"><li><strong>Domingo:</strong> Incremental Level 0 (backup base)</li><li><strong>Segunda a Sábado:</strong> Incremental Level 1 (apenas alterações)</li><li><strong>Contínuo:</strong> Backup de archivelogs a cada hora</li><li><strong>Mensal:</strong> Backup Level 0 mantido por 1 ano</li></ul></div><pre><code class="language-bash">#!/bin/bash
 # Script de backup incremental automatizado
 
 ORACLE_SID=ORCL
@@ -356,214 +194,151 @@ BACKUP_DIR=/backup/rman
 
 # Domingo: Level 0
 if [ $(date +%u) -eq 7 ]; then
-  rman TARGET / <<EOF
-  RUN {
-    ALLOCATE CHANNEL c1 TYPE DISK FORMAT '$BACKUP_DIR/level0_%d_%U';
-    BACKUP INCREMENTAL LEVEL 0 DATABASE TAG 'WEEKLY_FULL';
-    BACKUP ARCHIVELOG ALL DELETE INPUT TAG 'WEEKLY_ARCH';
-    DELETE NOPROMPT OBSOLETE;
-  }
+rman TARGET / <<EOF
+RUN {
+ALLOCATE CHANNEL c1 TYPE DISK FORMAT '$BACKUP_DIR/level0_%d_%U';
+BACKUP INCREMENTAL LEVEL 0 DATABASE TAG 'WEEKLY_FULL';
+BACKUP ARCHIVELOG ALL DELETE INPUT TAG 'WEEKLY_ARCH';
+DELETE NOPROMPT OBSOLETE;
+}
 EOF
 
 # Segunda a Sábado: Level 1
 else
-  rman TARGET / <<EOF
-  RUN {
-    ALLOCATE CHANNEL c1 TYPE DISK FORMAT '$BACKUP_DIR/level1_%d_%U';
-    BACKUP INCREMENTAL LEVEL 1 DATABASE TAG 'DAILY_INC';
-    BACKUP ARCHIVELOG ALL DELETE INPUT TAG 'DAILY_ARCH';
-    DELETE NOPROMPT OBSOLETE;
-  }
-EOF
-fi</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Backup com Compressêo e Otimizaçêo</h3>
-
-        <pre><code class="language-sql">-- Backup otimizado com múltiplas técnicas
+rman TARGET / <<EOF
 RUN {
-  -- Alocar 4 canais para paralelizaçêo
-  ALLOCATE CHANNEL c1 TYPE DISK FORMAT '/backup/db_%U';
-  ALLOCATE CHANNEL c2 TYPE DISK FORMAT '/backup/db_%U';
-  ALLOCATE CHANNEL c3 TYPE DISK FORMAT '/backup/db_%U';
-  ALLOCATE CHANNEL c4 TYPE DISK FORMAT '/backup/db_%U';
-  
-  -- Backup incremental Level 1 com compressêo
-  BACKUP INCREMENTAL LEVEL 1
-    AS COMPRESSED BACKUPSET
-    SECTION SIZE 1G  -- Divide em seções de 1GB (paraleliza melhor)
-    TAG 'DAILY_COMPRESSED'
-    DATABASE
-    PLUS ARCHIVELOG DELETE INPUT;
-  
-  -- Liberar canais
-  RELEASE CHANNEL c1;
-  RELEASE CHANNEL c2;
-  RELEASE CHANNEL c3;
-  RELEASE CHANNEL c4;
-  
-  -- Limpeza
-  DELETE NOPROMPT OBSOLETE;
-  CROSSCHECK BACKUP;
-}</code></pre>
-      </div>
+ALLOCATE CHANNEL c1 TYPE DISK FORMAT '$BACKUP_DIR/level1_%d_%U';
+BACKUP INCREMENTAL LEVEL 1 DATABASE TAG 'DAILY_INC';
+BACKUP ARCHIVELOG ALL DELETE INPUT TAG 'DAILY_ARCH';
+DELETE NOPROMPT OBSOLETE;
+}
+EOF
+fi</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Backup com Compressão e Otimização</h3><pre><code class="language-sql">-- Backup otimizado com múltiplas técnicas
+RUN {
+-- Alocar 4 canais para paralelização
+ALLOCATE CHANNEL c1 TYPE DISK FORMAT '/backup/db_%U';
+ALLOCATE CHANNEL c2 TYPE DISK FORMAT '/backup/db_%U';
+ALLOCATE CHANNEL c3 TYPE DISK FORMAT '/backup/db_%U';
+ALLOCATE CHANNEL c4 TYPE DISK FORMAT '/backup/db_%U';
 
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Monitoramento de Backups</h3>
+-- Backup incremental Level 1 com compressão
+BACKUP INCREMENTAL LEVEL 1
+AS COMPRESSED BACKUPSET
+SECTION SIZE 1G  -- Divide em seções de 1GB (paraleliza melhor)
+TAG 'DAILY_COMPRESSED'
+DATABASE
+PLUS ARCHIVELOG DELETE INPUT;
 
-        <pre><code class="language-sql">-- Verificar últimos backups
+-- Liberar canais
+RELEASE CHANNEL c1;
+RELEASE CHANNEL c2;
+RELEASE CHANNEL c3;
+RELEASE CHANNEL c4;
+
+-- Limpeza
+DELETE NOPROMPT OBSOLETE;
+CROSSCHECK BACKUP;
+}</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Monitoramento de Backups</h3><pre><code class="language-sql">-- Verificar últimos backups
 SELECT
-  SESSION_KEY,
-  INPUT_TYPE,
-  STATUS,
-  TO_CHAR(START_TIME, 'DD/MM/YYYY HH24:MI') START_TIME,
-  TO_CHAR(END_TIME, 'DD/MM/YYYY HH24:MI') END_TIME,
-  ELAPSED_SECONDS/3600 HOURS,
-  OUTPUT_BYTES/1024/1024/1024 SIZE_GB
+SESSION_KEY,
+INPUT_TYPE,
+STATUS,
+TO_CHAR(START_TIME, 'DD/MM/YYYY HH24:MI') START_TIME,
+TO_CHAR(END_TIME, 'DD/MM/YYYY HH24:MI') END_TIME,
+ELAPSED_SECONDS/3600 HOURS,
+OUTPUT_BYTES/1024/1024/1024 SIZE_GB
 FROM V$RMAN_BACKUP_JOB_DETAILS
 ORDER BY START_TIME DESC
 FETCH FIRST 10 ROWS ONLY;
 
 -- Espaço utilizado por backups
 SELECT
-  DEVICE_TYPE,
-  ROUND(SUM(BYTES)/1024/1024/1024, 2) SIZE_GB,
-  COUNT(*) NUM_BACKUPS
+DEVICE_TYPE,
+ROUND(SUM(BYTES)/1024/1024/1024, 2) SIZE_GB,
+COUNT(*) NUM_BACKUPS
 FROM V$BACKUP_PIECE
 WHERE STATUS = 'A'
 GROUP BY DEVICE_TYPE;
 
 -- Verificar cobertura de recovery
 SELECT
-  TO_CHAR(MIN(COMPLETION_TIME), 'DD/MM/YYYY HH24:MI') OLDEST_BACKUP,
-  TO_CHAR(MAX(COMPLETION_TIME), 'DD/MM/YYYY HH24:MI') NEWEST_BACKUP,
-  ROUND((SYSDATE - MIN(COMPLETION_TIME))) DAYS_COVERAGE
+TO_CHAR(MIN(COMPLETION_TIME), 'DD/MM/YYYY HH24:MI') OLDEST_BACKUP,
+TO_CHAR(MAX(COMPLETION_TIME), 'DD/MM/YYYY HH24:MI') NEWEST_BACKUP,
+ROUND((SYSDATE - MIN(COMPLETION_TIME))) DAYS_COVERAGE
 FROM V$BACKUP_SET
 WHERE STATUS = 'A';
 
--- Verificar archivelogs nêo backupeados
+-- Verificar archivelogs não backupeados
 SELECT
-  COUNT(*) ARCHIVELOGS_NOT_BACKED_UP,
-  ROUND(SUM(BLOCKS * BLOCK_SIZE)/1024/1024/1024, 2) SIZE_GB
+COUNT(*) ARCHIVELOGS_NOT_BACKED_UP,
+ROUND(SUM(BLOCKS * BLOCK_SIZE)/1024/1024/1024, 2) SIZE_GB
 FROM V$ARCHIVED_LOG
 WHERE DELETED = 'NO'
-AND BACKUP_COUNT = 0;</code></pre>
-      </div>
-    </section>
+AND BACKUP_COUNT = 0;</code></pre></div></section><!-- Resultado Esperado --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div><h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Competências Adquiridas</h3><div class="grid md:grid-cols-2 gap-4"><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Projetar Estratégia</h4><p class="text-neutral-400 text-sm">Definir frequência, tipo e retenção de backups</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Configurar ARCHIVELOG</h4><p class="text-neutral-400 text-sm">Ativar e gerenciar modo de archivelog</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Automatizar Backups</h4><p class="text-neutral-400 text-sm">Scripts shell para rotinas de backup</p></div></div></div><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Otimizar Performance</h4><p class="text-neutral-400 text-sm">Compressão, paralelização, section size</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Monitorar Status</h4><p class="text-neutral-400 text-sm">Queries para verificar cobertura e falhas</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Balancear RTO/RPO</h4><p class="text-neutral-400 text-sm">Equilibrar tempo de recovery e espaço</p></div></div></div></div></div></section><!-- Navigation --><div class="flex justify-between items-center pt-8 border-t border-dark-600"><a href="topico-1.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg><span>Anterior: RMAN</span></a><a href="topico-3.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors"><span>Próximo: Recovery</span><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a></div></main><footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12"><div class="max-w-4xl mx-auto px-4 text-center"><p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3: Admin Avançado - Tópico 2</p></div></footer><script>
+hljs.highlightAll();
+const themeToggleBtn = document.getElementById('theme-toggle');
+const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
 
-    <!-- Resultado Esperado -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">✅</span>
-        </div>
-        <h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2>
-      </div>
+if (localStorage.getItem('color-theme') === 'light' ||
+(!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+document.documentElement.classList.remove('dark');
+themeToggleDarkIcon.classList.remove('hidden');
+} else {
+document.documentElement.classList.add('dark');
+themeToggleLightIcon.classList.remove('hidden');
+}
 
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Competências Adquiridas</h3>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Projetar Estratégia</h4>
-                <p class="text-neutral-400 text-sm">Definir frequência, tipo e retençêo de backups</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Configurar ARCHIVELOG</h4>
-                <p class="text-neutral-400 text-sm">Ativar e gerenciar modo de archivelog</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Automatizar Backups</h4>
-                <p class="text-neutral-400 text-sm">Scripts shell para rotinas de backup</p>
-              </div>
-            </div>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Otimizar Performance</h4>
-                <p class="text-neutral-400 text-sm">Compressêo, paralelizaçêo, section size</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Monitorar Status</h4>
-                <p class="text-neutral-400 text-sm">Queries para verificar cobertura e falhas</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-purple-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Balancear RTO/RPO</h4>
-                <p class="text-neutral-400 text-sm">Equilibrar tempo de recovery e espaço</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Navigation -->
-    <div class="flex justify-between items-center pt-8 border-t border-dark-600">
-      <a href="topico-1.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400 transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-        </svg>
-        <span>Anterior: RMAN</span>
-      </a>
-      <a href="topico-3.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors">
-        <span>Próximo: Recovery</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </a>
-    </div>
-  </main>
-
-  <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3: Admin Avançado - Tópico 2</p>
-    </div>
-  </footer>
-
-  <script>
-    hljs.highlightAll();
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-    if (localStorage.getItem('color-theme') === 'light' ||
-        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-      document.documentElement.classList.remove('dark');
-      themeToggleDarkIcon.classList.remove('hidden');
-    } else {
-      document.documentElement.classList.add('dark');
-      themeToggleLightIcon.classList.remove('hidden');
+themeToggleBtn.addEventListener('click', function() {
+themeToggleDarkIcon.classList.toggle('hidden');
+themeToggleLightIcon.classList.toggle('hidden');
+if (document.documentElement.classList.contains('dark')) {
+document.documentElement.classList.remove('dark');
+localStorage.setItem('color-theme', 'light');
+} else {
+document.documentElement.classList.add('dark');
+localStorage.setItem('color-theme', 'dark');
+}
+});
+</script><script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
     }
-
-    themeToggleBtn.addEventListener('click', function() {
-      themeToggleDarkIcon.classList.toggle('hidden');
-      themeToggleLightIcon.classList.toggle('hidden');
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('color-theme', 'light');
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('color-theme', 'dark');
-      }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body></html>

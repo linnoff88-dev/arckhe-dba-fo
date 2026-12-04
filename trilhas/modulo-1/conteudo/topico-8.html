@@ -1,12 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Data Types Oracle | Trilha 1 | Oracle DBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
+<!DOCTYPE html> <html lang="pt-BR" class="dark"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Data Types Oracle | Trilha 1 | Oracle DBA</title> <script src="https://cdn.tailwindcss.com"></script> <script> tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -16,199 +39,7 @@
           }
         }
       }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    .dark body { background-color: #0f172a; }
-    /* Light mode - versêo colorida e vibrante */
-    html:not(.dark) body { background-color: #f0fdf4; }
-    html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
-    html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-    html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
-    html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
-    html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
-    html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
-    html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
-    html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
-    html:not(.dark) .text-neutral-400 { color: #047857 !important; }
-    html:not(.dark) .text-neutral-500 { color: #059669 !important; }
-    /* Navegaçêo no modo claro */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
-    /* Cores das trilhas - vibrantes */
-    html:not(.dark) .text-emerald-400 { color: #047857 !important; }
-    html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-    html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
-    html:not(.dark) .text-orange-400 { color: #c2410c !important; }
-    html:not(.dark) .text-red-400 { color: #b91c1c !important; }
-    html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
-    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-    /* Backgrounds coloridos - mais saturados */
-    html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
-    html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
-    html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
-    html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
-    html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
-    html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
-    html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
-    /* Bordas coloridas - mais fortes */
-    html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
-    html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
-    html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
-    html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
-    html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
-    html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
-    html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
-    /* Gradientes no modo claro */
-    html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
-    html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
-    html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
-    html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
-    html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
-    html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
-    html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
-    html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
-    /* Botões no modo claro */
-    html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
-    html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
-    html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
-    html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
-    html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
-    html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
-    pre code { border-radius: 0.5rem; }    /* Código no modo claro - fundo claro */
-    html:not(.dark) .hljs { background: #f1f5f9 !important; color: #1e293b !important; }
-    html:not(.dark) .hljs-comment { color: #64748b !important; }
-    html:not(.dark) .hljs-keyword { color: #7c3aed !important; }
-    html:not(.dark) .hljs-string { color: #059669 !important; }
-    html:not(.dark) .hljs-number { color: #ea580c !important; }
-    html:not(.dark) .hljs-built_in { color: #0891b2 !important; }
-    html:not(.dark) pre code { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; }
-    /* Textos dentro de cards no modo claro */
-    html:not(.dark) .text-sm { color: #1e293b !important; }
-    html:not(.dark) .text-xs { color: #475569 !important; }
-    html:not(.dark) p { color: #1e293b !important; }
-    html:not(.dark) li { color: #1e293b !important; }
-    html:not(.dark) code { color: #7c3aed !important; background: #f1f5f9 !important; }
-    /* Botões mais visíveis no modo claro */
-    html:not(.dark) .bg-dark-700 { background-color: #e2e8f0 !important; border: 1px solid #94a3b8 !important; }
-    html:not(.dark) .bg-dark-700:hover { background-color: #cbd5e1 !important; }
-    html:not(.dark) .bg-primary { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-primary/10 { background-color: #fee2e2 !important; }
-    html:not(.dark) .border-primary/30 { border-color: #f87171 !important; }
-
-    .hljs { background: #1e293b !important; padding: 1.5rem !important; }
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen">
-
-  <!-- Navigation -->
-  <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <a href="../../../index.html" class="flex items-center space-x-3">
-          <span class="text-2xl">🗄️</span>
-          <span class="text-xl font-bold text-primary">Oracle DBA</span>
-        </a>
-        <div class="hidden md:flex items-center space-x-1">
-          <a href="../../introducao/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-blue-400 hover:bg-blue-500/20 transition-colors">🎯 T0</a>
-          <a href="../../modulo-1/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">📊 T1</a>
-          <a href="../../modulo-2/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-400 hover:bg-cyan-500/20 transition-colors">⚙️ T2</a>
-          <a href="../../modulo-3/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-purple-400 hover:bg-purple-500/20 transition-colors">🔒 T3</a>
-          <a href="../../modulo-4/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">⚡ T4</a>
-          <a href="../../modulo-5/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-colors">🛡️ T5</a>
-          <a href="../../recursos/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-amber-400 hover:bg-amber-500/20 transition-colors">📚 Recursos</a>
-        </div>
-        <button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors">
-          <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-          </svg>
-          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-emerald-900/30 to-dark-800 py-8 border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="flex items-center gap-2 text-emerald-400 text-sm mb-4">
-        <a href="../../../index.html" class="hover:underline">Início</a>
-        <span>/</span>
-        <a href="../index.html" class="hover:underline">Trilha 1</a>
-        <span>/</span>
-        <a href="index.html" class="hover:underline">Conteúdo</a>
-        <span>/</span>
-        <span>Tópico 8</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center">
-          <span class="text-2xl font-bold text-emerald-400">8</span>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold">Data Types Oracle</h1>
-          <p class="text-neutral-400">Tipos de dados, conversões e boas práticas</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-4xl mx-auto px-4 py-8">
-
-    <!-- Seçêo 1: Tipos de Dados Caracteres -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📖</span>
-        </div>
-        <h2 class="text-xl font-bold text-emerald-400">Tipos de Dados: Caracteres</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">VARCHAR2 - Tipo Recomendado para Strings</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-emerald-400">VARCHAR2</strong> é o tipo de dado mais usado para armazenar
-          strings de tamanho variável no Oracle.
-        </p>
-
-        <div class="bg-dark-700 rounded-lg p-4 mb-4">
-          <h4 class="font-semibold text-neutral-100 mb-2">Sintaxe e Limites:</h4>
-          <pre><code class="language-sql">-- Tamanho em bytes (padrêo)
+    } </script> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"> <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script> <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script> <style>body{font-family:Inter,sans-serif}.dark body{background-color:#0f172a}html:not(.dark) body{background-color:#f0fdf4}html:not(.dark) .bg-dark-900{background-color:#f0fdf4!important}html:not(.dark) .bg-dark-800{background-color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.1)!important}html:not(.dark) .bg-dark-700{background-color:#ecfdf5!important}html:not(.dark) .bg-dark-700\/50{background-color:#d1fae5!important}html:not(.dark) .border-dark-600{border-color:#a7f3d0!important}html:not(.dark) .border-dark-700{border-color:#6ee7b7!important}html:not(.dark) .text-neutral-100{color:#064e3b!important}html:not(.dark) .text-neutral-300{color:#065f46!important}html:not(.dark) .text-neutral-400{color:#047857!important}html:not(.dark) .text-neutral-500{color:#059669!important}html:not(.dark) .bg-dark-900\/95{background-color:rgba(240,253,244,.95)!important}html:not(.dark) .text-emerald-400{color:#047857!important}html:not(.dark) .text-cyan-400{color:#0e7490!important}html:not(.dark) .text-purple-400{color:#7c3aed!important}html:not(.dark) .text-orange-400{color:#c2410c!important}html:not(.dark) .text-red-400{color:#b91c1c!important}html:not(.dark) .text-blue-400{color:#1d4ed8!important}html:not(.dark) .text-amber-400{color:#b45309!important}html:not(.dark) .bg-emerald-500\/20,html:not(.dark) .bg-emerald-900\/20,html:not(.dark) .bg-emerald-900\/30{background-color:#d1fae5!important}html:not(.dark) .bg-cyan-500\/20,html:not(.dark) .bg-cyan-900\/20,html:not(.dark) .bg-cyan-900\/30{background-color:#cffafe!important}html:not(.dark) .bg-purple-500\/20,html:not(.dark) .bg-purple-900\/20,html:not(.dark) .bg-purple-900\/30{background-color:#ede9fe!important}html:not(.dark) .bg-orange-500\/20,html:not(.dark) .bg-orange-900\/20,html:not(.dark) .bg-orange-900\/30{background-color:#ffedd5!important}html:not(.dark) .bg-red-500\/20,html:not(.dark) .bg-red-900\/20,html:not(.dark) .bg-red-900\/30{background-color:#fee2e2!important}html:not(.dark) .bg-blue-500\/20,html:not(.dark) .bg-blue-900\/20,html:not(.dark) .bg-blue-900\/30{background-color:#dbeafe!important}html:not(.dark) .bg-amber-500\/20,html:not(.dark) .bg-amber-900\/20,html:not(.dark) .bg-amber-900\/30{background-color:#fef3c7!important}html:not(.dark) .border-emerald-500,html:not(.dark) .border-emerald-500\/30{border-color:#10b981!important}html:not(.dark) .border-cyan-500,html:not(.dark) .border-cyan-500\/30{border-color:#06b6d4!important}html:not(.dark) .border-purple-500,html:not(.dark) .border-purple-500\/30{border-color:#8b5cf6!important}html:not(.dark) .border-orange-500,html:not(.dark) .border-orange-500\/30{border-color:#f97316!important}html:not(.dark) .border-red-500,html:not(.dark) .border-red-500\/30{border-color:#ef4444!important}html:not(.dark) .border-blue-500,html:not(.dark) .border-blue-500\/30{border-color:#3b82f6!important}html:not(.dark) .border-amber-500,html:not(.dark) .border-amber-500\/30{border-color:#6c67bd!important}html:not(.dark) .from-emerald-900\/30{--tw-gradient-from:#d1fae5!important}html:not(.dark) .from-cyan-900\/30{--tw-gradient-from:#cffafe!important}html:not(.dark) .from-purple-900\/30{--tw-gradient-from:#ede9fe!important}html:not(.dark) .from-orange-900\/30{--tw-gradient-from:#ffedd5!important}html:not(.dark) .from-red-900\/30{--tw-gradient-from:#fee2e2!important}html:not(.dark) .from-blue-900\/30{--tw-gradient-from:#dbeafe!important}html:not(.dark) .from-amber-900\/30{--tw-gradient-from:#fef3c7!important}html:not(.dark) .to-dark-800{--tw-gradient-to:#ffffff!important}html:not(.dark) .bg-emerald-600{background-color:#059669!important}html:not(.dark) .bg-cyan-600{background-color:#0891b2!important}html:not(.dark) .bg-purple-600{background-color:#7c3aed!important}html:not(.dark) .bg-orange-600{background-color:#ea580c!important}html:not(.dark) .bg-red-600{background-color:#dc2626!important}html:not(.dark) .bg-blue-600{background-color:#2563eb!important}html:not(.dark) .bg-amber-600{background-color:#d97706!important}pre code{border-radius:.5rem}html:not(.dark) .hljs{background:#f1f5f9!important;color:#1e293b!important}html:not(.dark) .hljs-comment{color:#64748b!important}html:not(.dark) .hljs-keyword{color:#7c3aed!important}html:not(.dark) .hljs-string{color:#059669!important}html:not(.dark) .hljs-number{color:#ea580c!important}html:not(.dark) .hljs-built_in{color:#0891b2!important}html:not(.dark) pre code{background:#f1f5f9!important;border:1px solid #cbd5e1!important}html:not(.dark) .text-sm{color:#1e293b!important}html:not(.dark) .text-xs{color:#475569!important}html:not(.dark) p{color:#1e293b!important}html:not(.dark) li{color:#1e293b!important}html:not(.dark) code{color:#7c3aed!important;background:#f1f5f9!important}html:not(.dark) .bg-dark-700{background-color:#e2e8f0!important;border:1px solid #94a3b8!important}html:not(.dark) .bg-dark-700:hover{background-color:#cbd5e1!important}html:not(.dark) .bg-primary{background-color:#dc2626!important}html:not(.dark) .bg-primary/10{background-color:#fee2e2!important}html:not(.dark) .border-primary/30{border-color:#f87171!important}.hljs{background:#1e293b!important;padding:1.5rem!important}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body class="bg-dark-900 text-neutral-100 min-h-screen"> <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"> <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"> <div class="flex justify-between items-center h-16"> <a href="../../../index.html" class="flex items-center space-x-3"> <span class="text-2xl">🗄️</span> <span class="text-xl font-bold text-primary">Oracle DBA</span> </a> <div class="hidden md:flex items-center space-x-1"> <a href="../../introducao/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-blue-400 hover:bg-blue-500/20 transition-colors">🎯 T0</a> <a href="../../modulo-1/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">📊 T1</a> <a href="../../modulo-2/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-400 hover:bg-cyan-500/20 transition-colors">⚙️ T2</a> <a href="../../modulo-3/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-purple-400 hover:bg-purple-500/20 transition-colors">🔒 T3</a> <a href="../../modulo-4/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">⚡ T4</a> <a href="../../modulo-5/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-colors">🛡️ T5</a> <a href="../../recursos/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-amber-400 hover:bg-amber-500/20 transition-colors">📚 Recursos</a> </div> <button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors"> <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path> </svg> <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path> </svg> </button> </div> </div> </nav> <header class="bg-gradient-to-r from-emerald-900/30 to-dark-800 py-8 border-b border-dark-600"> <div class="max-w-4xl mx-auto px-4"> <div class="flex items-center gap-2 text-emerald-400 text-sm mb-4"> <a href="../../../index.html" class="hover:underline">Início</a> <span>/</span> <a href="../index.html" class="hover:underline">Trilha 1</a> <span>/</span> <a href="index.html" class="hover:underline">Conteúdo</a> <span>/</span> <span>Tópico 8</span> </div> <div class="flex items-center gap-4"> <div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center"> <span class="text-2xl font-bold text-emerald-400">8</span> </div> <div> <h1 class="text-2xl font-bold">Data Types Oracle</h1> <p class="text-neutral-400">Tipos de dados, conversões e boas práticas</p> </div> </div> </div> </header> <main class="max-w-4xl mx-auto px-4 py-8"> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">📖</span> </div> <h2 class="text-xl font-bold text-emerald-400">Tipos de Dados: Caracteres</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">VARCHAR2 - Tipo Recomendado para Strings</h3> <p class="text-neutral-300 mb-4"> <strong class="text-emerald-400">VARCHAR2</strong> é o tipo de dado mais usado para armazenar strings de tamanho variável no Oracle. </p> <div class="bg-dark-700 rounded-lg p-4 mb-4"> <h4 class="font-semibold text-neutral-100 mb-2">Sintaxe e Limites:</h4> <pre><code class="language-sql">-- Tamanho em bytes (padrão)
 nome VARCHAR2(100)
 
 -- Tamanho em caracteres (recomendado para Unicode)
@@ -216,38 +47,7 @@ nome VARCHAR2(100 CHAR)
 
 -- Limites:
 -- Mínimo: 1 byte
--- Máximo: 4000 bytes (ou 32767 em PL/SQL)</code></pre>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-4 mb-4">
-          <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500">
-            <h4 class="font-semibold text-emerald-400 mb-2">VARCHAR2 vs VARCHAR</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              <strong>Use sempre VARCHAR2!</strong>
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>VARCHAR2 é o padrêo Oracle</li>
-              <li>VARCHAR está reservado para futuro uso</li>
-              <li>Comportamento do VARCHAR pode mudar</li>
-              <li>VARCHAR2 armazena valores NULL corretamente</li>
-            </ul>
-          </div>
-
-          <div class="bg-cyan-900/20 rounded-lg p-4 border-l-4 border-cyan-500">
-            <h4 class="font-semibold text-cyan-400 mb-2">BYTE vs CHAR</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Cuidado com caracteres multibyte!
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>BYTE: tamanho em bytes (padrêo)</li>
-              <li>CHAR: tamanho em caracteres</li>
-              <li>1 caractere pode ocupar até 4 bytes (UTF-8)</li>
-              <li>Use CHAR para evitar problemas</li>
-            </ul>
-          </div>
-        </div>
-
-        <pre><code class="language-sql">-- Exemplo prático
+-- Máximo: 4000 bytes (ou 32767 em PL/SQL)</code></pre> </div> <div class="grid md:grid-cols-2 gap-4 mb-4"> <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500"> <h4 class="font-semibold text-emerald-400 mb-2">VARCHAR2 vs VARCHAR</h4> <p class="text-neutral-300 text-sm mb-2"> <strong>Use sempre VARCHAR2!</strong> </p> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>VARCHAR2 é o padrão Oracle</li> <li>VARCHAR está reservado para futuro uso</li> <li>Comportamento do VARCHAR pode mudar</li> <li>VARCHAR2 armazena valores NULL corretamente</li> </ul> </div> <div class="bg-cyan-900/20 rounded-lg p-4 border-l-4 border-cyan-500"> <h4 class="font-semibold text-cyan-400 mb-2">BYTE vs CHAR</h4> <p class="text-neutral-300 text-sm mb-2"> Cuidado com caracteres multibyte! </p> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>BYTE: tamanho em bytes (padrão)</li> <li>CHAR: tamanho em caracteres</li> <li>1 caractere pode ocupar até 4 bytes (UTF-8)</li> <li>Use CHAR para evitar problemas</li> </ul> </div> </div> <pre><code class="language-sql">-- Exemplo prático
 CREATE TABLE clientes (
     id          NUMBER(10) PRIMARY KEY,
     nome        VARCHAR2(100 CHAR),  -- Recomendado: usa CHAR
@@ -256,18 +56,8 @@ CREATE TABLE clientes (
 );
 
 -- Testando BYTE vs CHAR
-INSERT INTO clientes VALUES (1, 'Joêo', 'joao@email.com', 'Cliente VIP');
-INSERT INTO clientes VALUES (2, '日本語テスト', 'teste@email.com', 'Teste Unicode');</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">CHAR - Tamanho Fixo</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-emerald-400">CHAR</strong> armazena strings de tamanho fixo,
-          completando com espaços se necessário.
-        </p>
-
-        <pre><code class="language-sql">-- Sintaxe
+INSERT INTO clientes VALUES (1, 'João', 'joao@email.com', 'Cliente VIP');
+INSERT INTO clientes VALUES (2, '日本語テスト', 'teste@email.com', 'Teste Unicode');</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">CHAR - Tamanho Fixo</h3> <p class="text-neutral-300 mb-4"> <strong class="text-emerald-400">CHAR</strong> armazena strings de tamanho fixo, completando com espaços se necessário. </p> <pre><code class="language-sql">-- Sintaxe
 codigo_uf CHAR(2)  -- Sempre ocupa 2 bytes
 
 -- Exemplos de uso adequado:
@@ -281,44 +71,9 @@ CREATE TABLE enderecos (
 -- CUIDADO: CHAR preenche com espaços!
 INSERT INTO enderecos VALUES ('SP', '01310100', 'M', 'F');
 
--- Comparaçêo com VARCHAR2
+-- Comparação com VARCHAR2
 SELECT * FROM enderecos WHERE uf = 'SP';      -- Funciona
-SELECT * FROM enderecos WHERE uf = 'SP  ';    -- Também funciona (trailing spaces)</code></pre>
-
-        <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4">
-          <h4 class="font-semibold text-amber-400 mb-2">Quando Usar CHAR vs VARCHAR2?</h4>
-          <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-            <li><strong>CHAR:</strong> Códigos de tamanho fixo (UF, flags, status com 1 char)</li>
-            <li><strong>VARCHAR2:</strong> Todos os outros casos (nomes, descrições, emails)</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 2: Tipos de Dados Numéricos -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔢</span>
-        </div>
-        <h2 class="text-xl font-bold text-cyan-400">Tipos de Dados: Numéricos</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">NUMBER - Tipo Universal para Números</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-emerald-400">NUMBER</strong> armazena números com precisêo fixa ou flutuante.
-        </p>
-
-        <div class="bg-dark-700 rounded-lg p-4 mb-4">
-          <h4 class="font-semibold text-neutral-100 mb-2">Sintaxe: NUMBER(p, s)</h4>
-          <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-            <li><strong>p (precision):</strong> Total de dígitos significativos (1 a 38)</li>
-            <li><strong>s (scale):</strong> Dígitos após a vírgula (-84 a 127)</li>
-          </ul>
-        </div>
-
-        <pre><code class="language-sql">-- Diversos formatos de NUMBER
+SELECT * FROM enderecos WHERE uf = 'SP  ';    -- Também funciona (trailing spaces)</code></pre> <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4"> <h4 class="font-semibold text-amber-400 mb-2">Quando Usar CHAR vs VARCHAR2?</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li><strong>CHAR:</strong> Códigos de tamanho fixo (UF, flags, status com 1 char)</li> <li><strong>VARCHAR2:</strong> Todos os outros casos (nomes, descrições, emails)</li> </ul> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">🔢</span> </div> <h2 class="text-xl font-bold text-cyan-400">Tipos de Dados: Numéricos</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">NUMBER - Tipo Universal para Números</h3> <p class="text-neutral-300 mb-4"> <strong class="text-emerald-400">NUMBER</strong> armazena números com precisão fixa ou flutuante. </p> <div class="bg-dark-700 rounded-lg p-4 mb-4"> <h4 class="font-semibold text-neutral-100 mb-2">Sintaxe: NUMBER(p, s)</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li><strong>p (precision):</strong> Total de dígitos significativos (1 a 38)</li> <li><strong>s (scale):</strong> Dígitos após a vírgula (-84 a 127)</li> </ul> </div> <pre><code class="language-sql">-- Diversos formatos de NUMBER
 CREATE TABLE exemplos_number (
     -- Inteiros
     id              NUMBER(10),         -- Até 10 dígitos: 9999999999
@@ -329,14 +84,14 @@ CREATE TABLE exemplos_number (
     peso            NUMBER(8, 3),       -- 99999.999 (medidas precisas)
     percentual      NUMBER(5, 2),       -- 100.00 (0% a 100%)
 
-    -- Sem especificaçêo (até 38 dígitos)
+    -- Sem especificação (até 38 dígitos)
     valor_generico  NUMBER,             -- Qualquer número
 
     -- Escala negativa (arredonda)
     populacao       NUMBER(10, -3)      -- Arredonda para milhares: 1234000
 );
 
--- Exemplos de inserçêo
+-- Exemplos de inserção
 INSERT INTO exemplos_number VALUES (
     1,                  -- id
     150,                -- quantidade
@@ -351,52 +106,7 @@ INSERT INTO exemplos_number VALUES (
 SELECT
     populacao,                    -- 1235000
     populacao / 1000 AS milhares  -- 1235
-FROM exemplos_number;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Boas Práticas com NUMBER</h3>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500">
-            <h4 class="font-semibold text-emerald-400 mb-2">Recomendações</h4>
-            <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-              <li>Sempre especifique precisêo e escala</li>
-              <li>Use NUMBER(10,2) para valores monetários</li>
-              <li>Evite NUMBER sem parâmetros em produçêo</li>
-              <li>Para IDs, use NUMBER(10) ou NUMBER(19)</li>
-            </ul>
-          </div>
-
-          <div class="bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500">
-            <h4 class="font-semibold text-red-400 mb-2">Evite</h4>
-            <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-              <li>INTEGER (use NUMBER com precisêo)</li>
-              <li>FLOAT, REAL (use NUMBER para precisêo)</li>
-              <li>NUMBER sem especificaçêo em tabelas</li>
-              <li>Escala maior que precisêo</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 3: Tipos de Dados Temporal -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📅</span>
-        </div>
-        <h2 class="text-xl font-bold text-purple-400">Tipos de Dados: Data e Hora</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">DATE - Data e Hora</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-emerald-400">DATE</strong> armazena data e hora com precisêo de segundos.
-        </p>
-
-        <pre><code class="language-sql">-- Criando tabela com DATE
+FROM exemplos_number;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">Boas Práticas com NUMBER</h3> <div class="grid md:grid-cols-2 gap-4"> <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500"> <h4 class="font-semibold text-emerald-400 mb-2">Recomendações</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li>Sempre especifique precisão e escala</li> <li>Use NUMBER(10,2) para valores monetários</li> <li>Evite NUMBER sem parâmetros em produção</li> <li>Para IDs, use NUMBER(10) ou NUMBER(19)</li> </ul> </div> <div class="bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500"> <h4 class="font-semibold text-red-400 mb-2">Evite</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li>INTEGER (use NUMBER com precisão)</li> <li>FLOAT, REAL (use NUMBER para precisão)</li> <li>NUMBER sem especificação em tabelas</li> <li>Escala maior que precisão</li> </ul> </div> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">📅</span> </div> <h2 class="text-xl font-bold text-purple-400">Tipos de Dados: Data e Hora</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">DATE - Data e Hora</h3> <p class="text-neutral-300 mb-4"> <strong class="text-emerald-400">DATE</strong> armazena data e hora com precisão de segundos. </p> <pre><code class="language-sql">-- Criando tabela com DATE
 CREATE TABLE eventos (
     id               NUMBER(10) PRIMARY KEY,
     nome             VARCHAR2(200 CHAR),
@@ -408,7 +118,7 @@ CREATE TABLE eventos (
 -- Inserindo datas de diversas formas
 INSERT INTO eventos VALUES (
     1,
-    'Reuniêo',
+    'Reunião',
     SYSDATE,                    -- Data/hora atual
     DATE '2025-01-15',          -- Formato ISO (apenas data)
     TO_DATE('15/01/2025 14:30', 'DD/MM/YYYY HH24:MI')  -- Com hora
@@ -423,20 +133,11 @@ SELECT
     SYSDATE - data_criacao AS dias_desde_criacao,
     TRUNC(data_evento) AS data_sem_hora,     -- Remove hora
     TO_CHAR(data_evento, 'DD/MM/YYYY HH24:MI:SS') AS formatado
-FROM eventos;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">TIMESTAMP - Precisêo de Frações de Segundo</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-emerald-400">TIMESTAMP</strong> estende DATE com precisêo de até 9 casas decimais (nanossegundos).
-        </p>
-
-        <pre><code class="language-sql">-- Tipos de TIMESTAMP
+FROM eventos;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">TIMESTAMP - Precisão de Frações de Segundo</h3> <p class="text-neutral-300 mb-4"> <strong class="text-emerald-400">TIMESTAMP</strong> estende DATE com precisão de até 9 casas decimais (nanossegundos). </p> <pre><code class="language-sql">-- Tipos de TIMESTAMP
 CREATE TABLE logs_sistema (
     id                NUMBER(19) PRIMARY KEY,
     mensagem          VARCHAR2(4000 CHAR),
-    timestamp_local   TIMESTAMP(6),              -- Precisêo de 6 casas decimais
+    timestamp_local   TIMESTAMP(6),              -- Precisão de 6 casas decimais
     timestamp_tz      TIMESTAMP WITH TIME ZONE,  -- Com fuso horário
     timestamp_ltz     TIMESTAMP WITH LOCAL TIME ZONE  -- Convertido para fuso local
 );
@@ -454,71 +155,7 @@ INSERT INTO logs_sistema VALUES (
 SELECT
     SYSDATE AS data_atual,             -- 15/01/2025 10:30:45
     SYSTIMESTAMP AS timestamp_atual    -- 15/01/2025 10:30:45.123456000 -03:00
-FROM dual;</code></pre>
-
-        <div class="grid md:grid-cols-2 gap-4 mt-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-neutral-100 mb-2">Quando usar DATE?</h4>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>Datas de nascimento, eventos</li>
-              <li>Precisêo de segundos é suficiente</li>
-              <li>Economiza espaço (7 bytes)</li>
-            </ul>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-neutral-100 mb-2">Quando usar TIMESTAMP?</h4>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>Logs de sistema e auditoria</li>
-              <li>Precisa de milissegundos/nanossegundos</li>
-              <li>Sistemas distribuídos (time zones)</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 4: LOBs -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📦</span>
-        </div>
-        <h2 class="text-xl font-bold text-orange-400">Large Objects (LOBs)</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">CLOB e BLOB - Objetos Grandes</h3>
-
-        <div class="grid md:grid-cols-2 gap-4 mb-4">
-          <div class="bg-cyan-900/20 rounded-lg p-4 border-l-4 border-cyan-500">
-            <h4 class="font-semibold text-cyan-400 mb-2">CLOB (Character LOB)</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Armazena textos muito grandes (até 4 GB).
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>Documentos HTML/XML</li>
-              <li>Descrições longas</li>
-              <li>JSON grandes</li>
-              <li>Logs de texto extensos</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">BLOB (Binary LOB)</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Armazena dados binários grandes (até 4 GB).
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>Imagens, fotos</li>
-              <li>PDFs, documentos</li>
-              <li>Vídeos, áudios</li>
-              <li>Arquivos compactados</li>
-            </ul>
-          </div>
-        </div>
-
-        <pre><code class="language-sql">-- Criando tabela com LOBs
+FROM dual;</code></pre> <div class="grid md:grid-cols-2 gap-4 mt-4"> <div class="bg-dark-700 rounded-lg p-4"> <h4 class="font-semibold text-neutral-100 mb-2">Quando usar DATE?</h4> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>Datas de nascimento, eventos</li> <li>Precisão de segundos é suficiente</li> <li>Economiza espaço (7 bytes)</li> </ul> </div> <div class="bg-dark-700 rounded-lg p-4"> <h4 class="font-semibold text-neutral-100 mb-2">Quando usar TIMESTAMP?</h4> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>Logs de sistema e auditoria</li> <li>Precisa de milissegundos/nanossegundos</li> <li>Sistemas distribuídos (time zones)</li> </ul> </div> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">📦</span> </div> <h2 class="text-xl font-bold text-orange-400">Large Objects (LOBs)</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">CLOB e BLOB - Objetos Grandes</h3> <div class="grid md:grid-cols-2 gap-4 mb-4"> <div class="bg-cyan-900/20 rounded-lg p-4 border-l-4 border-cyan-500"> <h4 class="font-semibold text-cyan-400 mb-2">CLOB (Character LOB)</h4> <p class="text-neutral-300 text-sm mb-2"> Armazena textos muito grandes (até 4 GB). </p> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>Documentos HTML/XML</li> <li>Descrições longas</li> <li>JSON grandes</li> <li>Logs de texto extensos</li> </ul> </div> <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"> <h4 class="font-semibold text-purple-400 mb-2">BLOB (Binary LOB)</h4> <p class="text-neutral-300 text-sm mb-2"> Armazena dados binários grandes (até 4 GB). </p> <ul class="list-disc list-inside text-neutral-400 text-sm"> <li>Imagens, fotos</li> <li>PDFs, documentos</li> <li>Vídeos, áudios</li> <li>Arquivos compactados</li> </ul> </div> </div> <pre><code class="language-sql">-- Criando tabela com LOBs
 CREATE TABLE documentos (
     id            NUMBER(10) PRIMARY KEY,
     titulo        VARCHAR2(200 CHAR),
@@ -542,65 +179,17 @@ SELECT
     titulo,
     DBMS_LOB.GETLENGTH(conteudo_xml) AS tamanho_xml_bytes,
     DBMS_LOB.GETLENGTH(arquivo_pdf) AS tamanho_pdf_bytes
-FROM documentos;</code></pre>
-
-        <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4">
-          <h4 class="font-semibold text-amber-400 mb-2">Importante sobre LOBs:</h4>
-          <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-            <li>LOBs sêo armazenados fora da linha (out-of-line) por padrêo</li>
-            <li>Use DBMS_LOB package para manipular LOBs grandes</li>
-            <li>VARCHAR2(4000) é mais eficiente que CLOB para textos pequenos</li>
-            <li>Considere armazenar arquivos no filesystem e apenas referências no BD</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 5: Conversões -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔄</span>
-        </div>
-        <h2 class="text-xl font-bold text-red-400">Conversões de Tipos</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Conversões Implícitas vs Explícitas</h3>
-
-        <div class="grid md:grid-cols-2 gap-4 mb-4">
-          <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500">
-            <h4 class="font-semibold text-amber-400 mb-2">Conversêo Implícita</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Oracle converte automaticamente. <strong>Pode causar problemas!</strong>
-            </p>
-            <pre class="text-xs mt-2"><code class="language-sql">-- Oracle converte automaticamente
+FROM documentos;</code></pre> <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4"> <h4 class="font-semibold text-amber-400 mb-2">Importante sobre LOBs:</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li>LOBs são armazenados fora da linha (out-of-line) por padrão</li> <li>Use DBMS_LOB package para manipular LOBs grandes</li> <li>VARCHAR2(4000) é mais eficiente que CLOB para textos pequenos</li> <li>Considere armazenar arquivos no filesystem e apenas referências no BD</li> </ul> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">🔄</span> </div> <h2 class="text-xl font-bold text-red-400">Conversões de Tipos</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">Conversões Implícitas vs Explícitas</h3> <div class="grid md:grid-cols-2 gap-4 mb-4"> <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500"> <h4 class="font-semibold text-amber-400 mb-2">Conversão Implícita</h4> <p class="text-neutral-300 text-sm mb-2"> Oracle converte automaticamente. <strong>Pode causar problemas!</strong> </p> <pre class="text-xs mt-2"><code class="language-sql">-- Oracle converte automaticamente
 SELECT * FROM funcionarios
 WHERE id = '123';  -- String → Number
 
 SELECT * FROM eventos
-WHERE data_evento = '15/01/2025';  -- String → Date</code></pre>
-          </div>
-
-          <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500">
-            <h4 class="font-semibold text-emerald-400 mb-2">Conversêo Explícita</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Use funções TO_*. <strong>Recomendado!</strong>
-            </p>
-            <pre class="text-xs mt-2"><code class="language-sql">-- Conversêo explícita e segura
+WHERE data_evento = '15/01/2025';  -- String → Date</code></pre> </div> <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500"> <h4 class="font-semibold text-emerald-400 mb-2">Conversão Explícita</h4> <p class="text-neutral-300 text-sm mb-2"> Use funções TO_*. <strong>Recomendado!</strong> </p> <pre class="text-xs mt-2"><code class="language-sql">-- Conversão explícita e segura
 SELECT * FROM funcionarios
 WHERE id = TO_NUMBER('123');
 
 SELECT * FROM eventos
-WHERE data_evento = TO_DATE('15/01/2025', 'DD/MM/YYYY');</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">TO_CHAR - Convertendo para String</h3>
-
-        <pre><code class="language-sql">-- Convertendo números para string
+WHERE data_evento = TO_DATE('15/01/2025', 'DD/MM/YYYY');</code></pre> </div> </div> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">TO_CHAR - Convertendo para String</h3> <pre><code class="language-sql">-- Convertendo números para string
 SELECT
     TO_CHAR(12345) AS simples,                -- '12345'
     TO_CHAR(12345, '99999') AS com_formato,   -- ' 12345' (com espaços)
@@ -618,13 +207,7 @@ SELECT
     TO_CHAR(SYSDATE, 'DY') AS dia_semana,               -- 'MON'
     TO_CHAR(SYSDATE, 'Q') AS trimestre,                 -- '1'
     TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS') AS iso  -- '2025-01-15T14:30:45'
-FROM dual;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">TO_NUMBER - Convertendo para Número</h3>
-
-        <pre><code class="language-sql">-- Convertendo strings para números
+FROM dual;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">TO_NUMBER - Convertendo para Número</h3> <pre><code class="language-sql">-- Convertendo strings para números
 SELECT
     TO_NUMBER('12345') AS simples,                    -- 12345
     TO_NUMBER('1,234.56', '9,999.99') AS formatado,   -- 1234.56
@@ -635,20 +218,14 @@ FROM dual;
 -- CUIDADO com erros!
 SELECT TO_NUMBER('ABC') FROM dual;  -- ORA-01722: invalid number
 
--- Use validaçêo com REGEXP_LIKE
+-- Use validação com REGEXP_LIKE
 SELECT
     CASE
         WHEN REGEXP_LIKE('12345', '^\d+$')
         THEN TO_NUMBER('12345')
         ELSE NULL
     END AS numero_valido
-FROM dual;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">TO_DATE e TO_TIMESTAMP - Convertendo para Data</h3>
-
-        <pre><code class="language-sql">-- TO_DATE: String → Date
+FROM dual;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">TO_DATE e TO_TIMESTAMP - Convertendo para Data</h3> <pre><code class="language-sql">-- TO_DATE: String → Date
 SELECT
     TO_DATE('15/01/2025', 'DD/MM/YYYY') AS data_br,
     TO_DATE('2025-01-15', 'YYYY-MM-DD') AS data_iso,
@@ -669,127 +246,7 @@ FROM dual;
 -- HH24 = hora 24h (00-23)
 -- MI = minuto (00-59)
 -- SS = segundo (00-59)
--- FF = fraçêo de segundo</code></pre>
-
-        <div class="bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500 mt-4">
-          <h4 class="font-semibold text-red-400 mb-2">Nunca Confie em Conversêo Implícita de Datas!</h4>
-          <p class="text-neutral-300 text-sm">
-            Formatos de data variam por configuraçêo (NLS_DATE_FORMAT). Sempre use TO_DATE explicitamente!
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 6: Resultado Esperado -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">✅</span>
-        </div>
-        <h2 class="text-xl font-bold text-amber-400">Resultado Esperado</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">O que você deve dominar após este tópico:</h3>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Escolher tipos corretos</h4>
-                <p class="text-neutral-400 text-sm">VARCHAR2, NUMBER, DATE, TIMESTAMP, LOBs</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Especificar precisêo</h4>
-                <p class="text-neutral-400 text-sm">VARCHAR2(100 CHAR), NUMBER(10,2)</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Diferenças importantes</h4>
-                <p class="text-neutral-400 text-sm">CHAR vs VARCHAR2, DATE vs TIMESTAMP</p>
-              </div>
-            </div>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Conversões explícitas</h4>
-                <p class="text-neutral-400 text-sm">TO_CHAR, TO_NUMBER, TO_DATE</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Formatar dados</h4>
-                <p class="text-neutral-400 text-sm">Usar máscaras de formato corretamente</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">LOBs quando necessário</h4>
-                <p class="text-neutral-400 text-sm">CLOB e BLOB para dados grandes</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Action Buttons -->
-    <section class="mb-12">
-      <div class="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl border border-emerald-500/30 p-6">
-        <h3 class="text-lg font-semibold mb-4 text-center">Continue sua jornada</h3>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a href="index.html" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-            Ver Conteúdo Completo
-          </a>
-          <a href="../index.html" class="px-6 py-3 bg-dark-700 hover:bg-dark-600 text-neutral-100 rounded-lg font-medium transition-colors flex items-center gap-2 border border-dark-600">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-            </svg>
-            Conteúdo Compacto
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Navigation -->
-    <div class="flex justify-between items-center pt-8 border-t border-dark-600">
-      <a href="topico-7.html" class="flex items-center gap-2 text-neutral-400 hover:text-emerald-400 transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-        </svg>
-        <span>Anterior: SGBD</span>
-      </a>
-      <a href="topico-9.html" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors">
-        <span>Próximo: Operadores SQL</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </a>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 1: Fundamentos de BD e SQL - Tópico 8</p>
-    </div>
-  </footer>
-
-  <script>
-    hljs.highlightAll();
+-- FF = fração de segundo</code></pre> <div class="bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500 mt-4"> <h4 class="font-semibold text-red-400 mb-2">Nunca Confie em Conversão Implícita de Datas!</h4> <p class="text-neutral-300 text-sm"> Formatos de data variam por configuração (NLS_DATE_FORMAT). Sempre use TO_DATE explicitamente! </p> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center"> <span class="text-xl">✅</span> </div> <h2 class="text-xl font-bold text-amber-400">Resultado Esperado</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">O que você deve dominar após este tópico:</h3> <div class="grid md:grid-cols-2 gap-4"> <div class="space-y-3"> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">Escolher tipos corretos</h4> <p class="text-neutral-400 text-sm">VARCHAR2, NUMBER, DATE, TIMESTAMP, LOBs</p> </div> </div> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">Especificar precisão</h4> <p class="text-neutral-400 text-sm">VARCHAR2(100 CHAR), NUMBER(10,2)</p> </div> </div> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">Diferenças importantes</h4> <p class="text-neutral-400 text-sm">CHAR vs VARCHAR2, DATE vs TIMESTAMP</p> </div> </div> </div> <div class="space-y-3"> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">Conversões explícitas</h4> <p class="text-neutral-400 text-sm">TO_CHAR, TO_NUMBER, TO_DATE</p> </div> </div> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">Formatar dados</h4> <p class="text-neutral-400 text-sm">Usar máscaras de formato corretamente</p> </div> </div> <div class="flex items-start gap-3"> <span class="text-emerald-400 mt-1">✓</span> <div> <h4 class="font-semibold text-neutral-100">LOBs quando necessário</h4> <p class="text-neutral-400 text-sm">CLOB e BLOB para dados grandes</p> </div> </div> </div> </div> </div> </section> <section class="mb-12"> <div class="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl border border-emerald-500/30 p-6"> <h3 class="text-lg font-semibold mb-4 text-center">Continue sua jornada</h3> <div class="flex flex-wrap justify-center gap-4"> <a href="index.html" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> Ver Conteúdo Completo </a> <a href="../index.html" class="px-6 py-3 bg-dark-700 hover:bg-dark-600 text-neutral-100 rounded-lg font-medium transition-colors flex items-center gap-2 border border-dark-600"> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path> </svg> Conteúdo Compacto </a> </div> </div> </section> <div class="flex justify-between items-center pt-8 border-t border-dark-600"> <a href="topico-7.html" class="flex items-center gap-2 text-neutral-400 hover:text-emerald-400 transition-colors"> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path> </svg> <span>Anterior: SGBD</span> </a> <a href="topico-9.html" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors"> <span>Próximo: Operadores SQL</span> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path> </svg> </a> </div> </main> <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12"> <div class="max-w-4xl mx-auto px-4 text-center"> <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 1: Fundamentos de BD e SQL - Tópico 8</p> </div> </footer> <script> hljs.highlightAll();
 
     // Theme toggle
     const themeToggleBtn = document.getElementById('theme-toggle');
@@ -816,7 +273,45 @@ FROM dual;
         document.documentElement.classList.add('dark');
         localStorage.setItem('color-theme', 'dark');
       }
+    }); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

@@ -1,234 +1,145 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Segurança e Auditoria | Trilha 3 | Oracle DBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#C74634',dark:{900:'#0f172a',800:'#1e293b',700:'#334155',600:'#475569'}}}}}</script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <style>
-    body{font-family:'Inter',sans-serif}
-    .dark body{background-color:#0f172a}
-    /* Light mode - versêo colorida e vibrante */
-    html:not(.dark) body { background-color: #f0fdf4; }
-    html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
-    html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-    html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
-    html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
-    html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
-    html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
-    html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
-    html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
-    html:not(.dark) .text-neutral-400 { color: #047857 !important; }
-    html:not(.dark) .text-neutral-500 { color: #059669 !important; }
-    /* Navegaçêo no modo claro */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
-    /* Cores das trilhas - vibrantes */
-    html:not(.dark) .text-emerald-400 { color: #047857 !important; }
-    html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-    html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
-    html:not(.dark) .text-orange-400 { color: #c2410c !important; }
-    html:not(.dark) .text-red-400 { color: #b91c1c !important; }
-    html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
-    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-    /* Backgrounds coloridos - mais saturados */
-    html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
-    html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
-    html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
-    html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
-    html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
-    html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
-    html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
-    /* Bordas coloridas - mais fortes */
-    html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
-    html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
-    html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
-    html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
-    html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
-    html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
-    html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
-    /* Gradientes no modo claro */
-    html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
-    html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
-    html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
-    html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
-    html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
-    html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
-    html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
-    html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
-    /* Botões no modo claro */
-    html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
-    html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
-    html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
-    html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
-    html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
-    html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
-    pre code{border-radius:.5rem}
-    .hljs{background:#1e293b!important;padding:1.5rem!important}
-  
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Segurança e Auditoria | Trilha 3 | Oracle DBA</title><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#C74634',dark:{900:'#0f172a',800:'#1e293b',700:'#334155',600:'#475569'}}}}}</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><style>
+body{font-family:'Inter',sans-serif}
+.dark body{background-color:#0f172a}
+/* Light mode - versão colorida e vibrante */
+html:not(.dark) body { background-color: #f0fdf4; }
+html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
+html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
+html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
+html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
+html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
+html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
+html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
+html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
+html:not(.dark) .text-neutral-400 { color: #047857 !important; }
+html:not(.dark) .text-neutral-500 { color: #059669 !important; }
+/* Navegação no modo claro */
+html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
+/* Cores das trilhas - vibrantes */
+html:not(.dark) .text-emerald-400 { color: #047857 !important; }
+html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
+html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
+html:not(.dark) .text-orange-400 { color: #c2410c !important; }
+html:not(.dark) .text-red-400 { color: #b91c1c !important; }
+html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
+html:not(.dark) .text-amber-400 { color: #b45309 !important; }
+/* Backgrounds coloridos - mais saturados */
+html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
+html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
+html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
+html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
+html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
+html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
+html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
+/* Bordas coloridas - mais fortes */
+html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
+html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
+html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
+html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
+html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
+html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
+html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
+/* Gradientes no modo claro */
+html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
+html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
+html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
+html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
+html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
+html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
+html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
+html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
+/* Botões no modo claro */
+html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
+html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
+html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
+html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
+html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
+html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
+html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
+pre code{border-radius:.5rem}
+.hljs{background:#1e293b!important;padding:1.5rem!important}
+
 /* === ARCKHÉ Responsive === */
 @media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
+body { font-size: 15px; }
+.wrap, .container, .maxw { padding: 0 1rem; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.nav, .menu { flex-wrap: wrap; }
+.btn, .cta { width: 100%; text-align: center; }
+.hero, .banner { padding: 2rem 1rem; }
+table { display: block; overflow-x: auto; }
+pre { font-size: 0.8rem; overflow-x: auto; }
+img, video { max-width: 100%; height: auto; }
 }
 @media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
+body { font-size: 14px; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.btn, .cta { padding: 0.7rem 1rem; }
 }
 @media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
+.wrap, .container { max-width: 1100px; margin: 0 auto; }
 }
 /* Viewport meta (se não existir) */
 
-</style>
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen">
-  <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4 h-16 flex justify-between items-center">
-      <a href="../../../index.html" class="flex items-center space-x-3">
-        <span class="text-2xl">🗄️</span>
-        <span class="text-xl font-bold text-primary">Oracle DBA</span>
-      </a>
-    </div>
-  </nav>
-
-  <header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
-          <span class="text-2xl font-bold text-purple-400">5</span>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold">Segurança e Auditoria</h1>
-          <p class="text-neutral-400">Privilégios, roles, profiles, unified audit, TDE, data masking</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-4xl mx-auto px-4 py-8">
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📖</span></div>
-        <h2 class="text-xl font-bold text-purple-400">Definiçêo</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Modelo de Segurança Oracle</h3>
-        
-        <div class="space-y-4">
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Privilégios de Sistema</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Permitem executar operações específicas no banco. Exemplos:<br>
-              <code class="bg-dark-900 px-2 py-1 rounded">CREATE SESSION, CREATE TABLE, ALTER SYSTEM, DROP ANY TABLE</code>
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>200+ privilégios de sistema disponíveis</li>
-              <li>Prefixo ANY: açêo em qualquer schema (muito poderoso!)</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Privilégios de Objeto</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Permitem executar operações em objetos específicos:<br>
-              <code class="bg-dark-900 px-2 py-1 rounded">SELECT, INSERT, UPDATE, DELETE, EXECUTE, ALTER, INDEX</code>
-            </p>
-            <ul class="list-disc list-inside text-neutral-400 text-sm">
-              <li>Granularidade fina (por tabela, coluna, procedure)</li>
-              <li>WITH GRANT OPTION: permite repassar privilégio</li>
-            </ul>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Roles</h4>
-            <p class="text-neutral-300 text-sm mb-2">
-              Agrupamento de privilégios para facilitar gestêo. Roles predefinidos:<br>
-              <strong>DBA:</strong> Administraçêo completa<br>
-              <strong>CONNECT:</strong> Conectar e criar sessêo<br>
-              <strong>RESOURCE:</strong> Criar objetos básicos<br>
-              <strong>SELECT_CATALOG_ROLE:</strong> Consultar dicionário de dados
-            </p>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">Profiles</h4>
-            <p class="text-neutral-300 text-sm">
-              Limites de recursos e políticas de senha:<br>
-              <strong>Recursos:</strong> SESSIONS_PER_USER, CPU_PER_SESSION, CONNECT_TIME<br>
-              <strong>Senhas:</strong> FAILED_LOGIN_ATTEMPTS, PASSWORD_LIFE_TIME, PASSWORD_REUSE_TIME
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Recursos de Segurança Avançada</h3>
-        
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">TDE (Transparent Data Encryption)</h4>
-            <p class="text-neutral-300 text-sm">
-              Criptografia transparente de dados em repouso (datafiles, backups).
-              Protege contra roubo de mídia física.
-            </p>
-          </div>
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">Unified Audit</h4>
-            <p class="text-neutral-300 text-sm">
-              Auditoria consolidada (12c+) que registra todas atividades
-              em uma única trilha (SYS.AUD$UNIFIED).
-            </p>
-          </div>
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">Data Redaction</h4>
-            <p class="text-neutral-300 text-sm">
-              Mascara dados sensíveis em tempo real para usuários nêo autorizados
-              (ex: mostrar apenas últimos 4 dígitos de CPF).
-            </p>
-          </div>
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">VPD (Virtual Private Database)</h4>
-            <p class="text-neutral-300 text-sm">
-              Row-level security dinâmico. Adiciona predicados WHERE automaticamente
-              baseado em contexto do usuário.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div>
-        <h2 class="text-xl font-bold text-emerald-400">Aplicaçêo Prática</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Gerenciamento de Usuários e Privilégios</h3>
-        <pre><code class="language-sql">-- Criar usuário
+/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style></head><body class="bg-dark-900 text-neutral-100 min-h-screen"><nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"><div class="max-w-4xl mx-auto px-4 h-16 flex justify-between items-center"><a href="../../../index.html" class="flex items-center space-x-3"><span class="text-2xl">🗄️</span><span class="text-xl font-bold text-primary">Oracle DBA</span></a></div></nav><header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600"><div class="max-w-4xl mx-auto px-4"><div class="flex items-center gap-4"><div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center"><span class="text-2xl font-bold text-purple-400">5</span></div><div><h1 class="text-2xl font-bold">Segurança e Auditoria</h1><p class="text-neutral-400">Privilégios, roles, profiles, unified audit, TDE, data masking</p></div></div></div></header><main class="max-w-4xl mx-auto px-4 py-8"><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📖</span></div><h2 class="text-xl font-bold text-purple-400">Definição</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Modelo de Segurança Oracle</h3><div class="space-y-4"><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Privilégios de Sistema</h4><p class="text-neutral-300 text-sm mb-2">
+Permitem executar operações específicas no banco. Exemplos:<br><code class="bg-dark-900 px-2 py-1 rounded">CREATE SESSION, CREATE TABLE, ALTER SYSTEM, DROP ANY TABLE</code></p><ul class="list-disc list-inside text-neutral-400 text-sm"><li>200+ privilégios de sistema disponíveis</li><li>Prefixo ANY: ação em qualquer schema (muito poderoso!)</li></ul></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Privilégios de Objeto</h4><p class="text-neutral-300 text-sm mb-2">
+Permitem executar operações em objetos específicos:<br><code class="bg-dark-900 px-2 py-1 rounded">SELECT, INSERT, UPDATE, DELETE, EXECUTE, ALTER, INDEX</code></p><ul class="list-disc list-inside text-neutral-400 text-sm"><li>Granularidade fina (por tabela, coluna, procedure)</li><li>WITH GRANT OPTION: permite repassar privilégio</li></ul></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Roles</h4><p class="text-neutral-300 text-sm mb-2">
+Agrupamento de privilégios para facilitar gestão. Roles predefinidos:<br><strong>DBA:</strong> Administração completa<br><strong>CONNECT:</strong> Conectar e criar sessão<br><strong>RESOURCE:</strong> Criar objetos básicos<br><strong>SELECT_CATALOG_ROLE:</strong> Consultar dicionário de dados
+</p></div><div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"><h4 class="font-semibold text-purple-400 mb-2">Profiles</h4><p class="text-neutral-300 text-sm">
+Limites de recursos e políticas de senha:<br><strong>Recursos:</strong> SESSIONS_PER_USER, CPU_PER_SESSION, CONNECT_TIME<br><strong>Senhas:</strong> FAILED_LOGIN_ATTEMPTS, PASSWORD_LIFE_TIME, PASSWORD_REUSE_TIME
+</p></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Recursos de Segurança Avançada</h3><div class="grid md:grid-cols-2 gap-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">TDE (Transparent Data Encryption)</h4><p class="text-neutral-300 text-sm">
+Criptografia transparente de dados em repouso (datafiles, backups).
+Protege contra roubo de mídia física.
+</p></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">Unified Audit</h4><p class="text-neutral-300 text-sm">
+Auditoria consolidada (12c+) que registra todas atividades
+em uma única trilha (SYS.AUD$UNIFIED).
+</p></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">Data Redaction</h4><p class="text-neutral-300 text-sm">
+Mascara dados sensíveis em tempo real para usuários não autorizados
+(ex: mostrar apenas últimos 4 dígitos de CPF).
+</p></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">VPD (Virtual Private Database)</h4><p class="text-neutral-300 text-sm">
+Row-level security dinâmico. Adiciona predicados WHERE automaticamente
+baseado em contexto do usuário.
+</p></div></div></div></section><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div><h2 class="text-xl font-bold text-emerald-400">Aplicação Prática</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Gerenciamento de Usuários e Privilégios</h3><pre><code class="language-sql">-- Criar usuário
 CREATE USER app_user IDENTIFIED BY Welcome1
-  DEFAULT TABLESPACE users
-  TEMPORARY TABLESPACE temp
-  QUOTA 100M ON users;
+DEFAULT TABLESPACE users
+TEMPORARY TABLESPACE temp
+QUOTA 100M ON users;
 
 -- Conceder privilégios de sistema
 GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW TO app_user;
@@ -253,26 +164,21 @@ REVOKE CREATE TABLE FROM app_user;
 -- Ver privilégios de usuário
 SELECT * FROM DBA_SYS_PRIVS WHERE GRANTEE = 'APP_USER';
 SELECT * FROM DBA_TAB_PRIVS WHERE GRANTEE = 'APP_USER';
-SELECT * FROM DBA_ROLE_PRIVS WHERE GRANTEE = 'APP_USER';</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Profiles e Políticas de Senha</h3>
-        <pre><code class="language-sql">-- Criar profile com política de senha forte
+SELECT * FROM DBA_ROLE_PRIVS WHERE GRANTEE = 'APP_USER';</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Profiles e Políticas de Senha</h3><pre><code class="language-sql">-- Criar profile com política de senha forte
 CREATE PROFILE secure_profile LIMIT
-  -- Limites de recursos
-  SESSIONS_PER_USER          2
-  CPU_PER_SESSION            UNLIMITED
-  CONNECT_TIME               480        -- 8 horas
-  IDLE_TIME                  30         -- 30 minutos
-  -- Políticas de senha
-  FAILED_LOGIN_ATTEMPTS      5
-  PASSWORD_LIFE_TIME         90         -- dias
-  PASSWORD_REUSE_TIME        365        -- dias antes de reusar
-  PASSWORD_REUSE_MAX         5          -- quantas senhas diferentes antes de reusar
-  PASSWORD_LOCK_TIME         1          -- dia(s) de bloqueio
-  PASSWORD_GRACE_TIME        7          -- dias de aviso antes de expirar
-  PASSWORD_VERIFY_FUNCTION   ora12c_strong_verify_function;
+-- Limites de recursos
+SESSIONS_PER_USER          2
+CPU_PER_SESSION            UNLIMITED
+CONNECT_TIME               480        -- 8 horas
+IDLE_TIME                  30         -- 30 minutos
+-- Políticas de senha
+FAILED_LOGIN_ATTEMPTS      5
+PASSWORD_LIFE_TIME         90         -- dias
+PASSWORD_REUSE_TIME        365        -- dias antes de reusar
+PASSWORD_REUSE_MAX         5          -- quantas senhas diferentes antes de reusar
+PASSWORD_LOCK_TIME         1          -- dia(s) de bloqueio
+PASSWORD_GRACE_TIME        7          -- dias de aviso antes de expirar
+PASSWORD_VERIFY_FUNCTION   ora12c_strong_verify_function;
 
 -- Atribuir profile ao usuário
 ALTER USER app_user PROFILE secure_profile;
@@ -280,37 +186,32 @@ ALTER USER app_user PROFILE secure_profile;
 -- Ver profiles
 SELECT * FROM DBA_PROFILES WHERE PROFILE = 'SECURE_PROFILE';
 
--- Criar funçêo de verificaçêo customizada
+-- Criar função de verificação customizada
 CREATE OR REPLACE FUNCTION custom_password_verify
 (username VARCHAR2, password VARCHAR2, old_password VARCHAR2)
 RETURN BOOLEAN IS
 BEGIN
-  -- Mínimo 12 caracteres
-  IF LENGTH(password) < 12 THEN
-    RAISE_APPLICATION_ERROR(-20001, 'Senha deve ter no mínimo 12 caracteres');
-  END IF;
-  
-  -- Deve conter letra maiúscula, minúscula, número e caractere especial
-  IF NOT REGEXP_LIKE(password, '[A-Z]') OR
-     NOT REGEXP_LIKE(password, '[a-z]') OR
-     NOT REGEXP_LIKE(password, '[0-9]') OR
-     NOT REGEXP_LIKE(password, '[^A-Za-z0-9]') THEN
-    RAISE_APPLICATION_ERROR(-20002, 'Senha deve conter maiúscula, minúscula, número e especial');
-  END IF;
-  
-  -- Nêo pode conter username
-  IF INSTR(UPPER(password), UPPER(username)) > 0 THEN
-    RAISE_APPLICATION_ERROR(-20003, 'Senha nêo pode conter username');
-  END IF;
-  
-  RETURN TRUE;
-END;
-/</code></pre>
-      </div>
+-- Mínimo 12 caracteres
+IF LENGTH(password) < 12 THEN
+RAISE_APPLICATION_ERROR(-20001, 'Senha deve ter no mínimo 12 caracteres');
+END IF;
 
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">TDE - Transparent Data Encryption</h3>
-        <pre><code class="language-sql">-- Configurar Oracle Wallet (armazena master key)
+-- Deve conter letra maiúscula, minúscula, número e caractere especial
+IF NOT REGEXP_LIKE(password, '[A-Z]') OR
+NOT REGEXP_LIKE(password, '[a-z]') OR
+NOT REGEXP_LIKE(password, '[0-9]') OR
+NOT REGEXP_LIKE(password, '[^A-Za-z0-9]') THEN
+RAISE_APPLICATION_ERROR(-20002, 'Senha deve conter maiúscula, minúscula, número e especial');
+END IF;
+
+-- Não pode conter username
+IF INSTR(UPPER(password), UPPER(username)) > 0 THEN
+RAISE_APPLICATION_ERROR(-20003, 'Senha não pode conter username');
+END IF;
+
+RETURN TRUE;
+END;
+/</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">TDE - Transparent Data Encryption</h3><pre><code class="language-sql">-- Configurar Oracle Wallet (armazena master key)
 -- No sqlnet.ora adicionar:
 -- ENCRYPTION_WALLET_LOCATION = (SOURCE=(METHOD=FILE)(METHOD_DATA=(DIRECTORY=/u01/app/oracle/wallet)))
 
@@ -323,37 +224,32 @@ ADMINISTER KEY MANAGEMENT SET KEY IDENTIFIED BY Welcome1 WITH BACKUP;
 
 -- Criptografar tablespace inteira
 CREATE TABLESPACE secure_data
-  DATAFILE '/u01/app/oracle/oradata/secure01.dbf' SIZE 100M
-  ENCRYPTION USING 'AES256'
-  DEFAULT STORAGE(ENCRYPT);
+DATAFILE '/u01/app/oracle/oradata/secure01.dbf' SIZE 100M
+ENCRYPTION USING 'AES256'
+DEFAULT STORAGE(ENCRYPT);
 
 -- Criptografar tablespace existente
 ALTER TABLESPACE users ENCRYPTION ONLINE USING 'AES256' ENCRYPT;
 
 -- Criptografar colunas específicas
 CREATE TABLE customers (
-  customer_id   NUMBER PRIMARY KEY,
-  name          VARCHAR2(100),
-  ssn           VARCHAR2(11) ENCRYPT USING 'AES256',  -- Coluna criptografada
-  credit_card   VARCHAR2(16) ENCRYPT USING 'AES256',
-  address       VARCHAR2(200)
+customer_id   NUMBER PRIMARY KEY,
+name          VARCHAR2(100),
+ssn           VARCHAR2(11) ENCRYPT USING 'AES256',  -- Coluna criptografada
+credit_card   VARCHAR2(16) ENCRYPT USING 'AES256',
+address       VARCHAR2(200)
 );
 
 -- Verificar objetos criptografados
 SELECT TABLESPACE_NAME, ENCRYPTED FROM DBA_TABLESPACES;
-SELECT TABLE_NAME, COLUMN_NAME, ENCRYPTION_ALG FROM DBA_ENCRYPTED_COLUMNS;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Unified Audit</h3>
-        <pre><code class="language-sql">-- Verificar se Unified Audit está habilitado
+SELECT TABLE_NAME, COLUMN_NAME, ENCRYPTION_ALG FROM DBA_ENCRYPTED_COLUMNS;</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Unified Audit</h3><pre><code class="language-sql">-- Verificar se Unified Audit está habilitado
 SELECT VALUE FROM V$OPTION WHERE PARAMETER = 'Unified Auditing';
 
 -- Criar política de auditoria
 CREATE AUDIT POLICY critical_operations
-  ACTIONS DELETE ON hr.employees,
-          UPDATE ON hr.employees,
-          EXECUTE ON hr.adjust_salary;
+ACTIONS DELETE ON hr.employees,
+UPDATE ON hr.employees,
+EXECUTE ON hr.adjust_salary;
 
 -- Habilitar política
 AUDIT POLICY critical_operations BY app_user;
@@ -361,16 +257,16 @@ AUDIT POLICY critical_operations BY USERS WITH GRANTED ROLES dba;
 
 -- Auditar todos os privilégios de sistema
 CREATE AUDIT POLICY system_privs_audit
-  PRIVILEGES CREATE ANY TABLE, DROP ANY TABLE, ALTER SYSTEM;
+PRIVILEGES CREATE ANY TABLE, DROP ANY TABLE, ALTER SYSTEM;
 AUDIT POLICY system_privs_audit;
 
 -- Auditar logins e logouts
 AUDIT POLICY ora_logon_failures;  -- Política predefinida
-AUDIT POLICY ora_account_mgmt;    -- Gestêo de contas
+AUDIT POLICY ora_account_mgmt;    -- Gestão de contas
 
 -- Consultar trilha de auditoria
 SELECT EVENT_TIMESTAMP, DBUSERNAME, ACTION_NAME, 
-       OBJECT_SCHEMA, OBJECT_NAME, SQL_TEXT
+OBJECT_SCHEMA, OBJECT_NAME, SQL_TEXT
 FROM UNIFIED_AUDIT_TRAIL
 WHERE DBUSERNAME = 'APP_USER'
 ORDER BY EVENT_TIMESTAMP DESC
@@ -378,44 +274,39 @@ FETCH FIRST 20 ROWS ONLY;
 
 -- Limpar auditoria antiga (dados acumulam rapidamente!)
 BEGIN
-  DBMS_AUDIT_MGMT.CLEAN_AUDIT_TRAIL(
-    audit_trail_type => DBMS_AUDIT_MGMT.AUDIT_TRAIL_UNIFIED,
-    use_last_arch_timestamp => FALSE
-  );
+DBMS_AUDIT_MGMT.CLEAN_AUDIT_TRAIL(
+audit_trail_type => DBMS_AUDIT_MGMT.AUDIT_TRAIL_UNIFIED,
+use_last_arch_timestamp => FALSE
+);
 END;
-/</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Data Redaction</h3>
-        <pre><code class="language-sql">-- Redaçêo parcial (mascara parte dos dados)
+/</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Data Redaction</h3><pre><code class="language-sql">-- Redação parcial (mascara parte dos dados)
 BEGIN
-  DBMS_REDACT.ADD_POLICY(
-    object_schema => 'HR',
-    object_name   => 'EMPLOYEES',
-    policy_name   => 'mask_ssn',
-    column_name   => 'SSN',
-    function_type => DBMS_REDACT.PARTIAL,
-    function_parameters => 'VVVFVVFVVVV,XXX-XX-####,*,1,6',  -- Mostra apenas últimos 4 dígitos
-    expression    => 'SYS_CONTEXT(''USERENV'',''SESSION_USER'') != ''HR_ADMIN'''
-  );
+DBMS_REDACT.ADD_POLICY(
+object_schema => 'HR',
+object_name   => 'EMPLOYEES',
+policy_name   => 'mask_ssn',
+column_name   => 'SSN',
+function_type => DBMS_REDACT.PARTIAL,
+function_parameters => 'VVVFVVFVVVV,XXX-XX-####,*,1,6',  -- Mostra apenas últimos 4 dígitos
+expression    => 'SYS_CONTEXT(''USERENV'',''SESSION_USER'') != ''HR_ADMIN'''
+);
 END;
 /
 
--- Redaçêo completa (substitui por valor fixo)
+-- Redação completa (substitui por valor fixo)
 BEGIN
-  DBMS_REDACT.ADD_POLICY(
-    object_schema => 'HR',
-    object_name   => 'EMPLOYEES',
-    policy_name   => 'hide_salary',
-    column_name   => 'SALARY',
-    function_type => DBMS_REDACT.FULL,
-    expression    => 'SYS_CONTEXT(''USERENV'',''SESSION_USER'') NOT IN (''HR_ADMIN'',''PAYROLL'')'
-  );
+DBMS_REDACT.ADD_POLICY(
+object_schema => 'HR',
+object_name   => 'EMPLOYEES',
+policy_name   => 'hide_salary',
+column_name   => 'SALARY',
+function_type => DBMS_REDACT.FULL,
+expression    => 'SYS_CONTEXT(''USERENV'',''SESSION_USER'') NOT IN (''HR_ADMIN'',''PAYROLL'')'
+);
 END;
 /
 
--- Testar redaçêo
+-- Testar redação
 -- Como usuário sem privilégio:
 SELECT EMPLOYEE_ID, NAME, SSN, SALARY FROM HR.EMPLOYEES;
 -- Resultado: SSN mostra XXX-XX-1234, SALARY mostra 0
@@ -424,86 +315,47 @@ SELECT EMPLOYEE_ID, NAME, SSN, SALARY FROM HR.EMPLOYEES;
 SELECT EMPLOYEE_ID, NAME, SSN, SALARY FROM HR.EMPLOYEES;
 -- Resultado: Dados reais visíveis
 
--- Ver políticas de redaçêo
+-- Ver políticas de redação
 SELECT OBJECT_OWNER, OBJECT_NAME, POLICY_NAME, EXPRESSION
-FROM REDACTION_POLICIES;</code></pre>
-      </div>
-    </section>
-
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div>
-        <h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Competências Adquiridas</h3>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Gestêo de Privilégios</h4>
-              <p class="text-neutral-400 text-sm">Criar usuários, atribuir roles e privilégios</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Políticas de Senha</h4>
-              <p class="text-neutral-400 text-sm">Criar profiles com regras fortes</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">TDE</h4>
-              <p class="text-neutral-400 text-sm">Criptografar dados sensíveis</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Unified Audit</h4>
-              <p class="text-neutral-400 text-sm">Configurar e analisar auditoria</p></div></div>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Data Redaction</h4>
-              <p class="text-neutral-400 text-sm">Mascarar dados em tempo real</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Princípio do Menor Privilégio</h4>
-              <p class="text-neutral-400 text-sm">Conceder apenas permissões necessárias</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Compliance</h4>
-              <p class="text-neutral-400 text-sm">Atender regulações (LGPD, GDPR, SOX)</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Investigaçêo de Incidentes</h4>
-              <p class="text-neutral-400 text-sm">Rastrear atividades suspeitas</p></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-gradient-to-r from-amber-900/30 to-red-900/30 rounded-xl border border-amber-500/30 p-6">
-        <h3 class="text-lg font-semibold mb-2 text-amber-400">Boas Práticas de Segurança</h3>
-        <ul class="text-neutral-300 space-y-2">
-          <li><strong>✓</strong> Nunca use contas genéricas - crie usuário individual para cada pessoa</li>
-          <li><strong>✓</strong> Desabilite contas padrêo (SCOTT, HR) em produçêo</li>
-          <li><strong>✓</strong> Implemente senha forte e rotaçêo periódica</li>
-          <li><strong>✓</strong> Use TDE para dados sensíveis (PCI-DSS, LGPD, GDPR)</li>
-          <li><strong>✓</strong> Habilite auditoria em todas operações críticas</li>
-          <li><strong>✓</strong> Revise privilégios regularmente - remova o que nêo é usado</li>
-          <li><strong>✓</strong> Separe ambientes (dev/test/prod) com usuários diferentes</li>
-          <li><strong>✓</strong> Nunca compartilhe credenciais de SYS ou SYSTEM</li>
-          <li><strong>✓</strong> Monitore logins falhados e atividades anormais</li>
-          <li><strong>✓</strong> Mantenha backups de audit trail em local seguro</li>
-        </ul>
-      </div>
-    </section>
-
-    <div class="flex justify-between items-center pt-8 border-t border-dark-600">
-      <a href="topico-4.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-        <span>Anterior: Multitenant</span></a>
-      <a href="index.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300">
-        <span>Voltar ao Índice</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></a>
-    </div>
-  </main>
-
-  <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3: Admin Avançado - Tópico 5</p>
-    </div>
-  </footer>
-
-  <script>hljs.highlightAll();</script>
-</body>
-</html>
+FROM REDACTION_POLICIES;</code></pre></div></section><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div><h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Competências Adquiridas</h3><div class="grid md:grid-cols-2 gap-4"><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Gestão de Privilégios</h4><p class="text-neutral-400 text-sm">Criar usuários, atribuir roles e privilégios</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Políticas de Senha</h4><p class="text-neutral-400 text-sm">Criar profiles com regras fortes</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">TDE</h4><p class="text-neutral-400 text-sm">Criptografar dados sensíveis</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Unified Audit</h4><p class="text-neutral-400 text-sm">Configurar e analisar auditoria</p></div></div></div><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Data Redaction</h4><p class="text-neutral-400 text-sm">Mascarar dados em tempo real</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Princípio do Menor Privilégio</h4><p class="text-neutral-400 text-sm">Conceder apenas permissões necessárias</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Compliance</h4><p class="text-neutral-400 text-sm">Atender regulações (LGPD, GDPR, SOX)</p></div></div><div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span><div><h4 class="font-semibold">Investigação de Incidentes</h4><p class="text-neutral-400 text-sm">Rastrear atividades suspeitas</p></div></div></div></div></div><div class="bg-gradient-to-r from-amber-900/30 to-red-900/30 rounded-xl border border-amber-500/30 p-6"><h3 class="text-lg font-semibold mb-2 text-amber-400">Boas Práticas de Segurança</h3><ul class="text-neutral-300 space-y-2"><li><strong>✓</strong> Nunca use contas genéricas - crie usuário individual para cada pessoa</li><li><strong>✓</strong> Desabilite contas padrão (SCOTT, HR) em produção</li><li><strong>✓</strong> Implemente senha forte e rotação periódica</li><li><strong>✓</strong> Use TDE para dados sensíveis (PCI-DSS, LGPD, GDPR)</li><li><strong>✓</strong> Habilite auditoria em todas operações críticas</li><li><strong>✓</strong> Revise privilégios regularmente - remova o que não é usado</li><li><strong>✓</strong> Separe ambientes (dev/test/prod) com usuários diferentes</li><li><strong>✓</strong> Nunca compartilhe credenciais de SYS ou SYSTEM</li><li><strong>✓</strong> Monitore logins falhados e atividades anormais</li><li><strong>✓</strong> Mantenha backups de audit trail em local seguro</li></ul></div></section><div class="flex justify-between items-center pt-8 border-t border-dark-600"><a href="topico-4.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg><span>Anterior: Multitenant</span></a><a href="index.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300"><span>Voltar ao Índice</span><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></a></div></main><footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12"><div class="max-w-4xl mx-auto px-4 text-center"><p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3: Admin Avançado - Tópico 5</p></div></footer><script>hljs.highlightAll();</script><script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body></html>

@@ -1,307 +1,187 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Funções SQL | Trilha 1 | Oracle DBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary: '#C74634',
-            dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
           }
         }
-      }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-    .dark body { background-color: #0f172a; }
-    /* Light mode - versêo colorida e vibrante */
-    html:not(.dark) body { background-color: #f0fdf4; }
-    html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
-    html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-    html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
-    html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
-    html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
-    html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
-    html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
-    html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
-    html:not(.dark) .text-neutral-400 { color: #047857 !important; }
-    html:not(.dark) .text-neutral-500 { color: #059669 !important; }
-    /* Navegaçêo no modo claro */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
-    /* Cores das trilhas - vibrantes */
-    html:not(.dark) .text-emerald-400 { color: #047857 !important; }
-    html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-    html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
-    html:not(.dark) .text-orange-400 { color: #c2410c !important; }
-    html:not(.dark) .text-red-400 { color: #b91c1c !important; }
-    html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
-    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-    /* Backgrounds coloridos - mais saturados */
-    html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
-    html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
-    html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
-    html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
-    html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
-    html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
-    html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
-    /* Bordas coloridas - mais fortes */
-    html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
-    html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
-    html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
-    html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
-    html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
-    html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
-    html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
-    /* Gradientes no modo claro */
-    html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
-    html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
-    html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
-    html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
-    html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
-    html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
-    html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
-    html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
-    /* Botões no modo claro */
-    html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
-    html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
-    html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
-    html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
-    html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
-    html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
-    pre code { border-radius: 0.5rem; }    /* Código no modo claro - fundo claro */
-    html:not(.dark) .hljs { background: #f1f5f9 !important; color: #1e293b !important; }
-    html:not(.dark) .hljs-comment { color: #64748b !important; }
-    html:not(.dark) .hljs-keyword { color: #7c3aed !important; }
-    html:not(.dark) .hljs-string { color: #059669 !important; }
-    html:not(.dark) .hljs-number { color: #ea580c !important; }
-    html:not(.dark) .hljs-built_in { color: #0891b2 !important; }
-    html:not(.dark) pre code { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; }
-    /* Textos dentro de cards no modo claro */
-    html:not(.dark) .text-sm { color: #1e293b !important; }
-    html:not(.dark) .text-xs { color: #475569 !important; }
-    html:not(.dark) p { color: #1e293b !important; }
-    html:not(.dark) li { color: #1e293b !important; }
-    html:not(.dark) code { color: #7c3aed !important; background: #f1f5f9 !important; }
-    /* Botões mais visíveis no modo claro */
-    html:not(.dark) .bg-dark-700 { background-color: #e2e8f0 !important; border: 1px solid #94a3b8 !important; }
-    html:not(.dark) .bg-dark-700:hover { background-color: #cbd5e1 !important; }
-    html:not(.dark) .bg-primary { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-primary/10 { background-color: #fee2e2 !important; }
-    html:not(.dark) .border-primary/30 { border-color: #f87171 !important; }
+  })(); </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Funções SQL | Trilha 1 | Oracle DBA</title><script src="https://cdn.tailwindcss.com"></script><script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+colors: {
+primary: '#C74634',
+dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+}
+}
+}
+}
+</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script><style>
+body { font-family: 'Inter', sans-serif; }
+.dark body { background-color: #0f172a; }
+/* Light mode - versão colorida e vibrante */
+html:not(.dark) body { background-color: #f0fdf4; }
+html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
+html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
+html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
+html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
+html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
+html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
+html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
+html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
+html:not(.dark) .text-neutral-400 { color: #047857 !important; }
+html:not(.dark) .text-neutral-500 { color: #059669 !important; }
+/* Navegação no modo claro */
+html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
+/* Cores das trilhas - vibrantes */
+html:not(.dark) .text-emerald-400 { color: #047857 !important; }
+html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
+html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
+html:not(.dark) .text-orange-400 { color: #c2410c !important; }
+html:not(.dark) .text-red-400 { color: #b91c1c !important; }
+html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
+html:not(.dark) .text-amber-400 { color: #b45309 !important; }
+/* Backgrounds coloridos - mais saturados */
+html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
+html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
+html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
+html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
+html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
+html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
+html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
+/* Bordas coloridas - mais fortes */
+html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
+html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
+html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
+html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
+html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
+html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
+html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
+/* Gradientes no modo claro */
+html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
+html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
+html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
+html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
+html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
+html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
+html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
+html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
+/* Botões no modo claro */
+html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
+html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
+html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
+html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
+html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
+html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
+html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
+pre code { border-radius: 0.5rem; }    /* Código no modo claro - fundo claro */
+html:not(.dark) .hljs { background: #f1f5f9 !important; color: #1e293b !important; }
+html:not(.dark) .hljs-comment { color: #64748b !important; }
+html:not(.dark) .hljs-keyword { color: #7c3aed !important; }
+html:not(.dark) .hljs-string { color: #059669 !important; }
+html:not(.dark) .hljs-number { color: #ea580c !important; }
+html:not(.dark) .hljs-built_in { color: #0891b2 !important; }
+html:not(.dark) pre code { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; }
+/* Textos dentro de cards no modo claro */
+html:not(.dark) .text-sm { color: #1e293b !important; }
+html:not(.dark) .text-xs { color: #475569 !important; }
+html:not(.dark) p { color: #1e293b !important; }
+html:not(.dark) li { color: #1e293b !important; }
+html:not(.dark) code { color: #7c3aed !important; background: #f1f5f9 !important; }
+/* Botões mais visíveis no modo claro */
+html:not(.dark) .bg-dark-700 { background-color: #e2e8f0 !important; border: 1px solid #94a3b8 !important; }
+html:not(.dark) .bg-dark-700:hover { background-color: #cbd5e1 !important; }
+html:not(.dark) .bg-primary { background-color: #dc2626 !important; }
+html:not(.dark) .bg-primary/10 { background-color: #fee2e2 !important; }
+html:not(.dark) .border-primary/30 { border-color: #f87171 !important; }
 
-    .hljs { background: #1e293b !important; padding: 1.5rem !important; }
-  
+.hljs { background: #1e293b !important; padding: 1.5rem !important; }
+
 /* === ARCKHÉ Responsive === */
 @media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
+body { font-size: 15px; }
+.wrap, .container, .maxw { padding: 0 1rem; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.nav, .menu { flex-wrap: wrap; }
+.btn, .cta { width: 100%; text-align: center; }
+.hero, .banner { padding: 2rem 1rem; }
+table { display: block; overflow-x: auto; }
+pre { font-size: 0.8rem; overflow-x: auto; }
+img, video { max-width: 100%; height: auto; }
 }
 @media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
+body { font-size: 14px; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+.grid, .cols { grid-template-columns: 1fr; }
+.btn, .cta { padding: 0.7rem 1rem; }
 }
 @media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
+.wrap, .container { max-width: 1100px; margin: 0 auto; }
 }
 /* Viewport meta (se não existir) */
 
-</style>
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen">
-
-  <!-- Navigation -->
-  <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <a href="../../../index.html" class="flex items-center space-x-3">
-          <span class="text-2xl">🗄️</span>
-          <span class="text-xl font-bold text-primary">Oracle DBA</span>
-        </a>
-        <div class="hidden md:flex items-center space-x-1">
-          <a href="../../introducao/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-blue-400 hover:bg-blue-500/20 transition-colors">🎯 T0</a>
-          <a href="../../modulo-1/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">📊 T1</a>
-          <a href="../../modulo-2/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-400 hover:bg-cyan-500/20 transition-colors">⚙️ T2</a>
-          <a href="../../modulo-3/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-purple-400 hover:bg-purple-500/20 transition-colors">🔒 T3</a>
-          <a href="../../modulo-4/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">⚡ T4</a>
-          <a href="../../modulo-5/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-colors">🛡️ T5</a>
-          <a href="../../recursos/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-amber-400 hover:bg-amber-500/20 transition-colors">📚 Recursos</a>
-        </div>
-        <button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors">
-          <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-          </svg>
-          <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-emerald-900/30 to-dark-800 py-8 border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="flex items-center gap-2 text-emerald-400 text-sm mb-4">
-        <a href="../../../index.html" class="hover:underline">Início</a>
-        <span>/</span>
-        <a href="../index.html" class="hover:underline">Trilha 1</a>
-        <span>/</span>
-        <a href="index.html" class="hover:underline">Conteúdo</a>
-        <span>/</span>
-        <span>Tópico 12</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center">
-          <span class="text-2xl font-bold text-emerald-400">12</span>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold">Funções SQL</h1>
-          <p class="text-neutral-400">Numéricas, strings, datas, conversêo e condicionais</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-4xl mx-auto px-4 py-8">
-
-    <!-- Seçêo 1: Funções Numéricas -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔢</span>
-        </div>
-        <h2 class="text-xl font-bold text-emerald-400">Funções Numéricas</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Principais Funções para Números</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">ROUND - Arredondar</h4>
-            <p class="text-neutral-300 text-sm mb-2">Arredonda um número para um número especificado de casas decimais.</p>
-            <pre><code class="language-sql">SELECT ROUND(123.456, 2) FROM DUAL;      -- 123.46
+/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style></head><body class="bg-dark-900 text-neutral-100 min-h-screen"><!-- Navigation --><nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"><div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex justify-between items-center h-16"><a href="../../../index.html" class="flex items-center space-x-3"><span class="text-2xl">🗄️</span><span class="text-xl font-bold text-primary">Oracle DBA</span></a><div class="hidden md:flex items-center space-x-1"><a href="../../introducao/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-blue-400 hover:bg-blue-500/20 transition-colors">🎯 T0</a><a href="../../modulo-1/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">📊 T1</a><a href="../../modulo-2/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-400 hover:bg-cyan-500/20 transition-colors">⚙️ T2</a><a href="../../modulo-3/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-purple-400 hover:bg-purple-500/20 transition-colors">🔒 T3</a><a href="../../modulo-4/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">⚡ T4</a><a href="../../modulo-5/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-colors">🛡️ T5</a><a href="../../recursos/index.html" class="px-3 py-1.5 rounded-full text-xs font-semibold text-amber-400 hover:bg-amber-500/20 transition-colors">📚 Recursos</a></div><button id="theme-toggle" class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors"><svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg><svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button></div></div></nav><!-- Header --><header class="bg-gradient-to-r from-emerald-900/30 to-dark-800 py-8 border-b border-dark-600"><div class="max-w-4xl mx-auto px-4"><div class="flex items-center gap-2 text-emerald-400 text-sm mb-4"><a href="../../../index.html" class="hover:underline">Início</a><span>/</span><a href="../index.html" class="hover:underline">Trilha 1</a><span>/</span><a href="index.html" class="hover:underline">Conteúdo</a><span>/</span><span>Tópico 12</span></div><div class="flex items-center gap-4"><div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center"><span class="text-2xl font-bold text-emerald-400">12</span></div><div><h1 class="text-2xl font-bold">Funções SQL</h1><p class="text-neutral-400">Numéricas, strings, datas, conversão e condicionais</p></div></div></div></header><!-- Main Content --><main class="max-w-4xl mx-auto px-4 py-8"><!-- Seção 1: Funções Numéricas --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🔢</span></div><h2 class="text-xl font-bold text-emerald-400">Funções Numéricas</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Principais Funções para Números</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">ROUND - Arredondar</h4><p class="text-neutral-300 text-sm mb-2">Arredonda um número para um número especificado de casas decimais.</p><pre><code class="language-sql">SELECT ROUND(123.456, 2) FROM DUAL;      -- 123.46
 SELECT ROUND(123.456, 0) FROM DUAL;      -- 123
 SELECT ROUND(123.456, -1) FROM DUAL;     -- 120 (arredonda dezenas)
-SELECT ROUND(salario, -3) FROM funcionarios;  -- Arredonda para milhares</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">TRUNC - Truncar</h4>
-            <p class="text-neutral-300 text-sm mb-2">Remove casas decimais sem arredondar.</p>
-            <pre><code class="language-sql">SELECT TRUNC(123.456, 2) FROM DUAL;      -- 123.45 (sem arredondar)
+SELECT ROUND(salario, -3) FROM funcionarios;  -- Arredonda para milhares</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">TRUNC - Truncar</h4><p class="text-neutral-300 text-sm mb-2">Remove casas decimais sem arredondar.</p><pre><code class="language-sql">SELECT TRUNC(123.456, 2) FROM DUAL;      -- 123.45 (sem arredondar)
 SELECT TRUNC(123.456, 0) FROM DUAL;      -- 123
-SELECT TRUNC(123.456, -1) FROM DUAL;     -- 120</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">MOD - Módulo (resto da divisêo)</h4>
-            <pre><code class="language-sql">SELECT MOD(10, 3) FROM DUAL;             -- 1 (resto de 10÷3)
+SELECT TRUNC(123.456, -1) FROM DUAL;     -- 120</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">MOD - Módulo (resto da divisão)</h4><pre><code class="language-sql">SELECT MOD(10, 3) FROM DUAL;             -- 1 (resto de 10÷3)
 SELECT MOD(15, 4) FROM DUAL;             -- 3
 
 -- Verificar números pares
 SELECT nome, salario
 FROM funcionarios
-WHERE MOD(salario, 2) = 0;               -- Salários pares</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">ABS - Valor Absoluto</h4>
-            <pre><code class="language-sql">SELECT ABS(-42) FROM DUAL;               -- 42
+WHERE MOD(salario, 2) = 0;               -- Salários pares</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">ABS - Valor Absoluto</h4><pre><code class="language-sql">SELECT ABS(-42) FROM DUAL;               -- 42
 SELECT ABS(42) FROM DUAL;                -- 42
-SELECT ABS(salario - 5000) FROM funcionarios;  -- Diferença absoluta</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">CEIL e FLOOR - Arredondar para cima/baixo</h4>
-            <pre><code class="language-sql">SELECT CEIL(123.456) FROM DUAL;          -- 124 (próximo inteiro acima)
+SELECT ABS(salario - 5000) FROM funcionarios;  -- Diferença absoluta</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">CEIL e FLOOR - Arredondar para cima/baixo</h4><pre><code class="language-sql">SELECT CEIL(123.456) FROM DUAL;          -- 124 (próximo inteiro acima)
 SELECT FLOOR(123.456) FROM DUAL;         -- 123 (próximo inteiro abaixo)
 SELECT CEIL(-2.3) FROM DUAL;             -- -2
-SELECT FLOOR(-2.3) FROM DUAL;            -- -3</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 2: Funções de String -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔤</span>
-        </div>
-        <h2 class="text-xl font-bold text-cyan-400">Funções de String (Caracteres)</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Conversêo de Caso</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">UPPER, LOWER, INITCAP</h4>
-            <pre><code class="language-sql">SELECT UPPER('oracle database') FROM DUAL;     -- ORACLE DATABASE
+SELECT FLOOR(-2.3) FROM DUAL;            -- -3</code></pre></div></div></div></section><!-- Seção 2: Funções de String --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🔤</span></div><h2 class="text-xl font-bold text-cyan-400">Funções de String (Caracteres)</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Conversão de Caso</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">UPPER, LOWER, INITCAP</h4><pre><code class="language-sql">SELECT UPPER('oracle database') FROM DUAL;     -- ORACLE DATABASE
 SELECT LOWER('ORACLE DATABASE') FROM DUAL;     -- oracle database
 SELECT INITCAP('oracle database') FROM DUAL;   -- Oracle Database
 
 -- Busca case-insensitive
 SELECT nome FROM funcionarios
-WHERE UPPER(nome) = UPPER('joêo silva');</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Manipulaçêo de Strings</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">SUBSTR - Extrair Substring</h4>
-            <pre><code class="language-sql">SELECT SUBSTR('Oracle Database', 1, 6) FROM DUAL;     -- Oracle (posiçêo 1, 6 chars)
-SELECT SUBSTR('Oracle Database', 8) FROM DUAL;        -- Database (posiçêo 8 até o fim)
+WHERE UPPER(nome) = UPPER('joão silva');</code></pre></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Manipulação de Strings</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">SUBSTR - Extrair Substring</h4><pre><code class="language-sql">SELECT SUBSTR('Oracle Database', 1, 6) FROM DUAL;     -- Oracle (posição 1, 6 chars)
+SELECT SUBSTR('Oracle Database', 8) FROM DUAL;        -- Database (posição 8 até o fim)
 SELECT SUBSTR('Oracle Database', -8) FROM DUAL;       -- Database (8 chars do fim)
 
 -- Extrair código de área de telefone
-SELECT SUBSTR(telefone, 1, 4) AS ddd FROM clientes;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">LENGTH - Tamanho da String</h4>
-            <pre><code class="language-sql">SELECT LENGTH('Oracle') FROM DUAL;                    -- 6
+SELECT SUBSTR(telefone, 1, 4) AS ddd FROM clientes;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">LENGTH - Tamanho da String</h4><pre><code class="language-sql">SELECT LENGTH('Oracle') FROM DUAL;                    -- 6
 SELECT LENGTH('') FROM DUAL;                          -- NULL (string vazia = NULL)
 
 -- Validar tamanho mínimo de senha
 SELECT nome FROM usuarios
-WHERE LENGTH(senha) < 8;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">CONCAT e || (Concatenaçêo)</h4>
-            <pre><code class="language-sql">SELECT CONCAT('Oracle', ' Database') FROM DUAL;       -- Oracle Database
+WHERE LENGTH(senha) < 8;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">CONCAT e || (Concatenação)</h4><pre><code class="language-sql">SELECT CONCAT('Oracle', ' Database') FROM DUAL;       -- Oracle Database
 SELECT 'Oracle' || ' ' || 'Database' FROM DUAL;       -- Oracle Database (operador ||)
 
 -- Montar nome completo
@@ -309,12 +189,7 @@ SELECT nome || ' - ' || cargo AS identificacao
 FROM funcionarios;
 
 -- Concatenar múltiplas colunas
-SELECT CONCAT(CONCAT(nome, ' ('), CONCAT(cargo, ')')) FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">TRIM, LTRIM, RTRIM - Remover Espaços</h4>
-            <pre><code class="language-sql">SELECT TRIM('   Oracle   ') FROM DUAL;                -- Oracle
+SELECT CONCAT(CONCAT(nome, ' ('), CONCAT(cargo, ')')) FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">TRIM, LTRIM, RTRIM - Remover Espaços</h4><pre><code class="language-sql">SELECT TRIM('   Oracle   ') FROM DUAL;                -- Oracle
 SELECT LTRIM('   Oracle   ') FROM DUAL;               -- 'Oracle   '
 SELECT RTRIM('   Oracle   ') FROM DUAL;               -- '   Oracle'
 
@@ -324,12 +199,7 @@ SELECT TRIM('x' FROM 'xxxOraclexxx') FROM DUAL;       -- Oracle
 -- Limpar dados de entrada
 UPDATE clientes
 SET email = TRIM(email)
-WHERE email != TRIM(email);</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-cyan-400 mb-2">LPAD e RPAD - Preencher com Caracteres</h4>
-            <pre><code class="language-sql">SELECT LPAD('42', 5, '0') FROM DUAL;                  -- 00042
+WHERE email != TRIM(email);</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-cyan-400 mb-2">LPAD e RPAD - Preencher com Caracteres</h4><pre><code class="language-sql">SELECT LPAD('42', 5, '0') FROM DUAL;                  -- 00042
 SELECT RPAD('Oracle', 10, '.') FROM DUAL;             -- Oracle....
 
 -- Formatar IDs com zeros à esquerda
@@ -338,65 +208,23 @@ FROM funcionarios;
 
 -- Criar máscaras
 SELECT LPAD(SUBSTR(cpf, -4, 4), LENGTH(cpf), '*') AS cpf_mascarado
-FROM clientes;</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 3: Funções de Data -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📅</span>
-        </div>
-        <h2 class="text-xl font-bold text-purple-400">Funções de Data e Hora</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Obter Data Atual</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">SYSDATE e CURRENT_DATE</h4>
-            <pre><code class="language-sql">SELECT SYSDATE FROM DUAL;                             -- Data/hora do servidor
-SELECT CURRENT_DATE FROM DUAL;                        -- Data/hora da sessêo
+FROM clientes;</code></pre></div></div></div></section><!-- Seção 3: Funções de Data --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📅</span></div><h2 class="text-xl font-bold text-purple-400">Funções de Data e Hora</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Obter Data Atual</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">SYSDATE e CURRENT_DATE</h4><pre><code class="language-sql">SELECT SYSDATE FROM DUAL;                             -- Data/hora do servidor
+SELECT CURRENT_DATE FROM DUAL;                        -- Data/hora da sessão
 
 -- Usar em INSERT
 INSERT INTO logs (id, mensagem, data_hora)
-VALUES (1, 'Sistema iniciado', SYSDATE);</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Aritmética com Datas</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">ADD_MONTHS - Adicionar Meses</h4>
-            <pre><code class="language-sql">SELECT ADD_MONTHS(SYSDATE, 3) FROM DUAL;              -- Daqui a 3 meses
+VALUES (1, 'Sistema iniciado', SYSDATE);</code></pre></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Aritmética com Datas</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">ADD_MONTHS - Adicionar Meses</h4><pre><code class="language-sql">SELECT ADD_MONTHS(SYSDATE, 3) FROM DUAL;              -- Daqui a 3 meses
 SELECT ADD_MONTHS(SYSDATE, -6) FROM DUAL;             -- Há 6 meses atrás
 
 -- Calcular vencimento de contrato
 SELECT nome, data_contratacao,
-       ADD_MONTHS(data_contratacao, 12) AS fim_contrato
-FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">MONTHS_BETWEEN - Diferença em Meses</h4>
-            <pre><code class="language-sql">SELECT MONTHS_BETWEEN(SYSDATE, DATE '2020-01-01') FROM DUAL;
+ADD_MONTHS(data_contratacao, 12) AS fim_contrato
+FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">MONTHS_BETWEEN - Diferença em Meses</h4><pre><code class="language-sql">SELECT MONTHS_BETWEEN(SYSDATE, DATE '2020-01-01') FROM DUAL;
 
 -- Calcular tempo de empresa
 SELECT nome,
-       ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos_empresa
-FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">Operações Aritméticas Diretas</h4>
-            <pre><code class="language-sql">SELECT SYSDATE + 7 FROM DUAL;                         -- Daqui a 7 dias
+ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos_empresa
+FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">Operações Aritméticas Diretas</h4><pre><code class="language-sql">SELECT SYSDATE + 7 FROM DUAL;                         -- Daqui a 7 dias
 SELECT SYSDATE - 30 FROM DUAL;                        -- Há 30 dias
 
 -- Diferença entre datas em dias
@@ -404,53 +232,22 @@ SELECT nome, SYSDATE - data_admissao AS dias_empresa
 FROM funcionarios;
 
 -- Adicionar horas (1/24 = 1 hora)
-SELECT SYSDATE + (2/24) FROM DUAL;                    -- Daqui a 2 horas</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">TRUNC com Datas - Truncar Parte do Tempo</h4>
-            <pre><code class="language-sql">SELECT TRUNC(SYSDATE) FROM DUAL;                      -- Remove hora (00:00:00)
+SELECT SYSDATE + (2/24) FROM DUAL;                    -- Daqui a 2 horas</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">TRUNC com Datas - Truncar Parte do Tempo</h4><pre><code class="language-sql">SELECT TRUNC(SYSDATE) FROM DUAL;                      -- Remove hora (00:00:00)
 SELECT TRUNC(SYSDATE, 'MM') FROM DUAL;                -- Primeiro dia do mês
 SELECT TRUNC(SYSDATE, 'YYYY') FROM DUAL;              -- Primeiro dia do ano
 SELECT TRUNC(SYSDATE, 'Q') FROM DUAL;                 -- Primeiro dia do trimestre
 
 -- Comparar apenas datas (sem hora)
 SELECT * FROM pedidos
-WHERE TRUNC(data_pedido) = TRUNC(SYSDATE);</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-purple-400 mb-2">EXTRACT - Extrair Parte da Data</h4>
-            <pre><code class="language-sql">SELECT EXTRACT(YEAR FROM SYSDATE) FROM DUAL;          -- 2024
+WHERE TRUNC(data_pedido) = TRUNC(SYSDATE);</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-purple-400 mb-2">EXTRACT - Extrair Parte da Data</h4><pre><code class="language-sql">SELECT EXTRACT(YEAR FROM SYSDATE) FROM DUAL;          -- 2024
 SELECT EXTRACT(MONTH FROM SYSDATE) FROM DUAL;         -- 12
 SELECT EXTRACT(DAY FROM SYSDATE) FROM DUAL;           -- 17
 
 -- Agrupar vendas por ano
 SELECT EXTRACT(YEAR FROM data_venda) AS ano,
-       COUNT(*) AS total_vendas
+COUNT(*) AS total_vendas
 FROM vendas
-GROUP BY EXTRACT(YEAR FROM data_venda);</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 4: Funções de Conversêo -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔄</span>
-        </div>
-        <h2 class="text-xl font-bold text-amber-400">Funções de Conversêo</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Conversões de Tipo</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-amber-400 mb-2">TO_CHAR - Converter para String</h4>
-            <pre><code class="language-sql">-- Números para string
+GROUP BY EXTRACT(YEAR FROM data_venda);</code></pre></div></div></div></section><!-- Seção 4: Funções de Conversão --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🔄</span></div><h2 class="text-xl font-bold text-amber-400">Funções de Conversão</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Conversões de Tipo</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-amber-400 mb-2">TO_CHAR - Converter para String</h4><pre><code class="language-sql">-- Números para string
 SELECT TO_CHAR(12345.67) FROM DUAL;                   -- '12345.67'
 SELECT TO_CHAR(12345.67, '999,999.99') FROM DUAL;    -- ' 12,345.67'
 SELECT TO_CHAR(12345.67, 'L999,999.99') FROM DUAL;   -- 'R$ 12,345.67' (local)
@@ -465,12 +262,7 @@ SELECT TO_CHAR(SYSDATE, 'DY') FROM DUAL;             -- Seg, Ter, etc.
 -- Formatos úteis
 SELECT TO_CHAR(data_pedido, 'YYYY-MM') AS mes_ano
 FROM pedidos
-GROUP BY TO_CHAR(data_pedido, 'YYYY-MM');</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-amber-400 mb-2">TO_NUMBER - Converter String para Número</h4>
-            <pre><code class="language-sql">SELECT TO_NUMBER('12345') FROM DUAL;                  -- 12345
+GROUP BY TO_CHAR(data_pedido, 'YYYY-MM');</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-amber-400 mb-2">TO_NUMBER - Converter String para Número</h4><pre><code class="language-sql">SELECT TO_NUMBER('12345') FROM DUAL;                  -- 12345
 SELECT TO_NUMBER('12,345.67', '99,999.99') FROM DUAL; -- 12345.67
 
 -- Converter e calcular
@@ -478,12 +270,7 @@ SELECT TO_NUMBER('100') + TO_NUMBER('200') FROM DUAL; -- 300
 
 -- Útil ao importar dados CSV
 UPDATE tabela_temp
-SET valor_numerico = TO_NUMBER(valor_string, '999999.99');</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-amber-400 mb-2">TO_DATE - Converter String para Data</h4>
-            <pre><code class="language-sql">SELECT TO_DATE('17/12/2025', 'DD/MM/YYYY') FROM DUAL;
+SET valor_numerico = TO_NUMBER(valor_string, '999999.99');</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-amber-400 mb-2">TO_DATE - Converter String para Data</h4><pre><code class="language-sql">SELECT TO_DATE('17/12/2025', 'DD/MM/YYYY') FROM DUAL;
 SELECT TO_DATE('2025-12-17', 'YYYY-MM-DD') FROM DUAL;
 SELECT TO_DATE('17-DEC-25', 'DD-MON-YY') FROM DUAL;
 SELECT TO_DATE('17/12/2025 14:30:00', 'DD/MM/YYYY HH24:MI:SS') FROM DUAL;
@@ -491,441 +278,223 @@ SELECT TO_DATE('17/12/2025 14:30:00', 'DD/MM/YYYY HH24:MI:SS') FROM DUAL;
 -- Usar em condições WHERE
 SELECT * FROM pedidos
 WHERE data_pedido >= TO_DATE('01/01/2025', 'DD/MM/YYYY')
-  AND data_pedido < TO_DATE('01/02/2025', 'DD/MM/YYYY');</code></pre>
-          </div>
-        </div>
-
-        <div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4">
-          <h4 class="font-semibold text-amber-400 mb-2">Formatos Comuns</h4>
-          <div class="grid md:grid-cols-2 gap-3 text-sm text-neutral-300">
-            <div>
-              <strong>Datas:</strong>
-              <ul class="list-disc list-inside ml-2">
-                <li>DD/MM/YYYY - 17/12/2025</li>
-                <li>YYYY-MM-DD - 2025-12-17</li>
-                <li>DD-MON-YY - 17-DEC-25</li>
-                <li>HH24:MI:SS - 14:30:00</li>
-              </ul>
-            </div>
-            <div>
-              <strong>Números:</strong>
-              <ul class="list-disc list-inside ml-2">
-                <li>999,999.99 - separadores</li>
-                <li>FM - remove espaços</li>
-                <li>L - símbolo da moeda local</li>
-                <li>G - separador de milhar</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Seçêo 5: Funções Condicionais -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🔀</span>
-        </div>
-        <h2 class="text-xl font-bold text-emerald-400">Funções Condicionais e NULL</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Tratamento de NULL</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">NVL - Substituir NULL</h4>
-            <pre><code class="language-sql">SELECT NVL(comissao, 0) FROM funcionarios;            -- Se NULL, usa 0
-SELECT NVL(telefone, 'Nêo informado') FROM clientes;  -- Se NULL, usa texto
+AND data_pedido < TO_DATE('01/02/2025', 'DD/MM/YYYY');</code></pre></div></div><div class="bg-amber-900/20 rounded-lg p-4 border-l-4 border-amber-500 mt-4"><h4 class="font-semibold text-amber-400 mb-2">Formatos Comuns</h4><div class="grid md:grid-cols-2 gap-3 text-sm text-neutral-300"><div><strong>Datas:</strong><ul class="list-disc list-inside ml-2"><li>DD/MM/YYYY - 17/12/2025</li><li>YYYY-MM-DD - 2025-12-17</li><li>DD-MON-YY - 17-DEC-25</li><li>HH24:MI:SS - 14:30:00</li></ul></div><div><strong>Números:</strong><ul class="list-disc list-inside ml-2"><li>999,999.99 - separadores</li><li>FM - remove espaços</li><li>L - símbolo da moeda local</li><li>G - separador de milhar</li></ul></div></div></div></div></section><!-- Seção 5: Funções Condicionais --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🔀</span></div><h2 class="text-xl font-bold text-emerald-400">Funções Condicionais e NULL</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Tratamento de NULL</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">NVL - Substituir NULL</h4><pre><code class="language-sql">SELECT NVL(comissao, 0) FROM funcionarios;            -- Se NULL, usa 0
+SELECT NVL(telefone, 'Não informado') FROM clientes;  -- Se NULL, usa texto
 
 -- Calcular com NULL tratado
 SELECT nome, salario, NVL(comissao, 0) AS comissao,
-       salario + NVL(comissao, 0) AS total
-FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">NVL2 - Valor se NULL ou NêO NULL</h4>
-            <pre><code class="language-sql">-- NVL2(expressêo, valor_se_nêo_null, valor_se_null)
-SELECT NVL2(comissao, 'Sim', 'Nêo') AS tem_comissao
+salario + NVL(comissao, 0) AS total
+FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">NVL2 - Valor se NULL ou Não NULL</h4><pre><code class="language-sql">-- NVL2(expressão, valor_se_não_null, valor_se_null)
+SELECT NVL2(comissao, 'Sim', 'Não') AS tem_comissao
 FROM funcionarios;
 
 SELECT nome,
-       NVL2(data_demissao, 'Inativo', 'Ativo') AS status
-FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">COALESCE - Primeiro valor nêo NULL</h4>
-            <pre><code class="language-sql">-- Retorna o primeiro valor nêo NULL da lista
+NVL2(data_demissao, 'Inativo', 'Ativo') AS status
+FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">COALESCE - Primeiro valor não NULL</h4><pre><code class="language-sql">-- Retorna o primeiro valor não NULL da lista
 SELECT COALESCE(telefone_celular, telefone_residencial,
-                telefone_comercial, 'Sem telefone') AS contato
+telefone_comercial, 'Sem telefone') AS contato
 FROM clientes;
 
 SELECT COALESCE(email_principal, email_secundario, 'nao@informado.com')
-FROM usuarios;</code></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Lógica Condicional</h3>
-
-        <div class="space-y-4">
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">DECODE - Condicional Simples</h4>
-            <pre><code class="language-sql">-- DECODE(coluna, valor1, resultado1, valor2, resultado2, ..., padrêo)
+FROM usuarios;</code></pre></div></div></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Lógica Condicional</h3><div class="space-y-4"><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">DECODE - Condicional Simples</h4><pre><code class="language-sql">-- DECODE(coluna, valor1, resultado1, valor2, resultado2, ..., padrão)
 SELECT nome,
-       DECODE(departamento_id,
-              10, 'Tecnologia',
-              20, 'RH',
-              30, 'Financeiro',
-              'Outros') AS departamento
+DECODE(departamento_id,
+10, 'Tecnologia',
+20, 'RH',
+30, 'Financeiro',
+'Outros') AS departamento
 FROM funcionarios;
 
 SELECT nome,
-       DECODE(SIGN(salario - 5000),
-              1, 'Alto',          -- salario > 5000
-              0, 'Médio',         -- salario = 5000
-              -1, 'Baixo') AS faixa_salarial
-FROM funcionarios;</code></pre>
-          </div>
-
-          <div class="bg-dark-700 rounded-lg p-4">
-            <h4 class="font-semibold text-emerald-400 mb-2">CASE - Condicional Avançada (SQL Padrêo)</h4>
-            <pre><code class="language-sql">-- CASE simples (igual ao DECODE)
+DECODE(SIGN(salario - 5000),
+1, 'Alto',          -- salario > 5000
+0, 'Médio',         -- salario = 5000
+-1, 'Baixo') AS faixa_salarial
+FROM funcionarios;</code></pre></div><div class="bg-dark-700 rounded-lg p-4"><h4 class="font-semibold text-emerald-400 mb-2">CASE - Condicional Avançada (SQL Padrão)</h4><pre><code class="language-sql">-- CASE simples (igual ao DECODE)
 SELECT nome,
-       CASE departamento_id
-           WHEN 10 THEN 'Tecnologia'
-           WHEN 20 THEN 'RH'
-           WHEN 30 THEN 'Financeiro'
-           ELSE 'Outros'
-       END AS departamento
+CASE departamento_id
+WHEN 10 THEN 'Tecnologia'
+WHEN 20 THEN 'RH'
+WHEN 30 THEN 'Financeiro'
+ELSE 'Outros'
+END AS departamento
 FROM funcionarios;
 
 -- CASE com condições complexas (mais poderoso)
 SELECT nome, salario,
-       CASE
-           WHEN salario < 3000 THEN 'Júnior'
-           WHEN salario BETWEEN 3000 AND 7000 THEN 'Pleno'
-           WHEN salario > 7000 THEN 'Sênior'
-           ELSE 'Nêo classificado'
-       END AS nivel
+CASE
+WHEN salario < 3000 THEN 'Júnior'
+WHEN salario BETWEEN 3000 AND 7000 THEN 'Pleno'
+WHEN salario > 7000 THEN 'Sênior'
+ELSE 'Não classificado'
+END AS nivel
 FROM funcionarios;
 
 -- CASE aninhado
 SELECT nome,
-       CASE
-           WHEN departamento_id = 10 THEN
-               CASE
-                   WHEN salario > 8000 THEN 'TI - Sênior'
-                   ELSE 'TI - Júnior'
-               END
-           WHEN departamento_id = 20 THEN 'RH'
-           ELSE 'Outros'
-       END AS classificacao
-FROM funcionarios;</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Exemplos Práticos Completos -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">🛠️</span>
-        </div>
-        <h2 class="text-xl font-bold text-cyan-400">Exemplos Práticos Combinados</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Exemplo 1: Relatório de Funcionários Formatado</h3>
-
-        <pre><code class="language-sql">SELECT
-    LPAD(id_funcionario, 6, '0') AS codigo,
-    INITCAP(nome) AS funcionario,
-    UPPER(cargo) AS cargo,
-    TO_CHAR(salario, 'L999G999D00') AS salario_formatado,
-    TO_CHAR(data_admissao, 'DD/MM/YYYY') AS admissao,
-    ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos_empresa,
-    CASE
-        WHEN MONTHS_BETWEEN(SYSDATE, data_admissao) / 12 < 1 THEN 'Novo'
-        WHEN MONTHS_BETWEEN(SYSDATE, data_admissao) / 12 < 5 THEN 'Experiente'
-        ELSE 'Veterano'
-    END AS categoria,
-    NVL(TO_CHAR(comissao, '999.99'), 'N/A') AS comissao
+CASE
+WHEN departamento_id = 10 THEN
+CASE
+WHEN salario > 8000 THEN 'TI - Sênior'
+ELSE 'TI - Júnior'
+END
+WHEN departamento_id = 20 THEN 'RH'
+ELSE 'Outros'
+END AS classificacao
+FROM funcionarios;</code></pre></div></div></div></section><!-- Exemplos Práticos Completos --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div><h2 class="text-xl font-bold text-cyan-400">Exemplos Práticos Combinados</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Exemplo 1: Relatório de Funcionários Formatado</h3><pre><code class="language-sql">SELECT
+LPAD(id_funcionario, 6, '0') AS codigo,
+INITCAP(nome) AS funcionario,
+UPPER(cargo) AS cargo,
+TO_CHAR(salario, 'L999G999D00') AS salario_formatado,
+TO_CHAR(data_admissao, 'DD/MM/YYYY') AS admissao,
+ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos_empresa,
+CASE
+WHEN MONTHS_BETWEEN(SYSDATE, data_admissao) / 12 < 1 THEN 'Novo'
+WHEN MONTHS_BETWEEN(SYSDATE, data_admissao) / 12 < 5 THEN 'Experiente'
+ELSE 'Veterano'
+END AS categoria,
+NVL(TO_CHAR(comissao, '999.99'), 'N/A') AS comissao
 FROM funcionarios
-ORDER BY anos_empresa DESC;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Exemplo 2: Análise de Vendas</h3>
-
-        <pre><code class="language-sql">SELECT
-    EXTRACT(YEAR FROM data_venda) AS ano,
-    EXTRACT(MONTH FROM data_venda) AS mes,
-    TO_CHAR(data_venda, 'Month') AS nome_mes,
-    COUNT(*) AS total_vendas,
-    TO_CHAR(SUM(valor), 'L999G999G990D00') AS total_formatado,
-    ROUND(AVG(valor), 2) AS ticket_medio,
-    CASE
-        WHEN SUM(valor) > 100000 THEN 'Excelente'
-        WHEN SUM(valor) > 50000 THEN 'Bom'
-        ELSE 'Regular'
-    END AS performance
+ORDER BY anos_empresa DESC;</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"><h3 class="text-lg font-semibold mb-4">Exemplo 2: Análise de Vendas</h3><pre><code class="language-sql">SELECT
+EXTRACT(YEAR FROM data_venda) AS ano,
+EXTRACT(MONTH FROM data_venda) AS mes,
+TO_CHAR(data_venda, 'Month') AS nome_mes,
+COUNT(*) AS total_vendas,
+TO_CHAR(SUM(valor), 'L999G999G990D00') AS total_formatado,
+ROUND(AVG(valor), 2) AS ticket_medio,
+CASE
+WHEN SUM(valor) > 100000 THEN 'Excelente'
+WHEN SUM(valor) > 50000 THEN 'Bom'
+ELSE 'Regular'
+END AS performance
 FROM vendas
 WHERE data_venda >= ADD_MONTHS(TRUNC(SYSDATE, 'YYYY'), -12)
 GROUP BY
-    EXTRACT(YEAR FROM data_venda),
-    EXTRACT(MONTH FROM data_venda),
-    TO_CHAR(data_venda, 'Month')
-ORDER BY ano DESC, mes DESC;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Exemplo 3: Validaçêo e Limpeza de Dados</h3>
-
-        <pre><code class="language-sql">SELECT
-    id_cliente,
-    TRIM(nome) AS nome_limpo,
-    UPPER(TRIM(email)) AS email_padronizado,
-    CASE
-        WHEN LENGTH(TRIM(telefone)) = 11 THEN
-            '(' || SUBSTR(telefone, 1, 2) || ') ' ||
-            SUBSTR(telefone, 3, 5) || '-' || SUBSTR(telefone, 8, 4)
-        ELSE 'Telefone Inválido'
-    END AS telefone_formatado,
-    CASE
-        WHEN email LIKE '%@%' THEN 'Válido'
-        ELSE 'Inválido'
-    END AS status_email,
-    COALESCE(NULLIF(TRIM(endereco), ''), 'Nêo informado') AS endereco,
-    ROUND((SYSDATE - data_cadastro), 0) AS dias_cadastrado,
-    DECODE(SIGN(SYSDATE - ultima_compra - 90),
-           1, 'Inativo',
-           -1, 'Ativo',
-           'Cliente Novo') AS status_cliente
-FROM clientes;</code></pre>
-      </div>
-    </section>
-
-    <!-- Resultado Esperado -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">✅</span>
-        </div>
-        <h2 class="text-xl font-bold text-purple-400">Resultado Esperado</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">O que você deve dominar após este tópico:</h3>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Funções numéricas</h4>
-                <p class="text-neutral-400 text-sm">ROUND, TRUNC, MOD, ABS, CEIL, FLOOR</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Manipular strings</h4>
-                <p class="text-neutral-400 text-sm">UPPER, LOWER, SUBSTR, LENGTH, CONCAT, TRIM, LPAD/RPAD</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Trabalhar com datas</h4>
-                <p class="text-neutral-400 text-sm">SYSDATE, ADD_MONTHS, MONTHS_BETWEEN, TRUNC, EXTRACT</p>
-              </div>
-            </div>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Converter tipos</h4>
-                <p class="text-neutral-400 text-sm">TO_CHAR, TO_NUMBER, TO_DATE com formatos</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Tratar NULLs</h4>
-                <p class="text-neutral-400 text-sm">NVL, NVL2, COALESCE</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-emerald-400 mt-1">✓</span>
-              <div>
-                <h4 class="font-semibold text-neutral-100">Lógica condicional</h4>
-                <p class="text-neutral-400 text-sm">DECODE, CASE para decisões em SQL</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Exercícios -->
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
-          <span class="text-xl">📝</span>
-        </div>
-        <h2 class="text-xl font-bold text-amber-400">Exercícios Práticos</h2>
-      </div>
-
-      <div class="space-y-4">
-        <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-          <h3 class="font-semibold text-neutral-100 mb-2">Exercício 1: Formataçêo de Relatório</h3>
-          <p class="text-neutral-300 mb-4">
-            Crie uma query que mostre funcionários com: nome em maiúsculas, salário formatado em reais,
-            tempo de empresa em anos (arredondado) e categoria (Júnior/Pleno/Sênior baseado no salário).
-          </p>
-
-          <details class="mt-4">
-            <summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Soluçêo</summary>
-            <div class="mt-4">
-              <pre><code class="language-sql">SELECT
-    UPPER(nome) AS nome,
-    TO_CHAR(salario, 'L999G999D00') AS salario,
-    ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos,
-    CASE
-        WHEN salario < 4000 THEN 'Júnior'
-        WHEN salario BETWEEN 4000 AND 8000 THEN 'Pleno'
-        ELSE 'Sênior'
-    END AS categoria
+EXTRACT(YEAR FROM data_venda),
+EXTRACT(MONTH FROM data_venda),
+TO_CHAR(data_venda, 'Month')
+ORDER BY ano DESC, mes DESC;</code></pre></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">Exemplo 3: Validação e Limpeza de Dados</h3><pre><code class="language-sql">SELECT
+id_cliente,
+TRIM(nome) AS nome_limpo,
+UPPER(TRIM(email)) AS email_padronizado,
+CASE
+WHEN LENGTH(TRIM(telefone)) = 11 THEN
+'(' || SUBSTR(telefone, 1, 2) || ') ' ||
+SUBSTR(telefone, 3, 5) || '-' || SUBSTR(telefone, 8, 4)
+ELSE 'Telefone Inválido'
+END AS telefone_formatado,
+CASE
+WHEN email LIKE '%@%' THEN 'Válido'
+ELSE 'Inválido'
+END AS status_email,
+COALESCE(NULLIF(TRIM(endereco), ''), 'Não informado') AS endereco,
+ROUND((SYSDATE - data_cadastro), 0) AS dias_cadastrado,
+DECODE(SIGN(SYSDATE - ultima_compra - 90),
+1, 'Inativo',
+-1, 'Ativo',
+'Cliente Novo') AS status_cliente
+FROM clientes;</code></pre></div></section><!-- Resultado Esperado --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div><h2 class="text-xl font-bold text-purple-400">Resultado Esperado</h2></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="text-lg font-semibold mb-4">O que você deve dominar após este tópico:</h3><div class="grid md:grid-cols-2 gap-4"><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Funções numéricas</h4><p class="text-neutral-400 text-sm">ROUND, TRUNC, MOD, ABS, CEIL, FLOOR</p></div></div><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Manipular strings</h4><p class="text-neutral-400 text-sm">UPPER, LOWER, SUBSTR, LENGTH, CONCAT, TRIM, LPAD/RPAD</p></div></div><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Trabalhar com datas</h4><p class="text-neutral-400 text-sm">SYSDATE, ADD_MONTHS, MONTHS_BETWEEN, TRUNC, EXTRACT</p></div></div></div><div class="space-y-3"><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Converter tipos</h4><p class="text-neutral-400 text-sm">TO_CHAR, TO_NUMBER, TO_DATE com formatos</p></div></div><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Tratar NULLs</h4><p class="text-neutral-400 text-sm">NVL, NVL2, COALESCE</p></div></div><div class="flex items-start gap-3"><span class="text-emerald-400 mt-1">✓</span><div><h4 class="font-semibold text-neutral-100">Lógica condicional</h4><p class="text-neutral-400 text-sm">DECODE, CASE para decisões em SQL</p></div></div></div></div></div></section><!-- Exercícios --><section class="mb-12"><div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📝</span></div><h2 class="text-xl font-bold text-amber-400">Exercícios Práticos</h2></div><div class="space-y-4"><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="font-semibold text-neutral-100 mb-2">Exercício 1: Formatação de Relatório</h3><p class="text-neutral-300 mb-4">
+Crie uma query que mostre funcionários com: nome em maiúsculas, salário formatado em reais,
+tempo de empresa em anos (arredondado) e categoria (Júnior/Pleno/Sênior baseado no salário).
+</p><details class="mt-4"><summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Solução</summary><div class="mt-4"><pre><code class="language-sql">SELECT
+UPPER(nome) AS nome,
+TO_CHAR(salario, 'L999G999D00') AS salario,
+ROUND(MONTHS_BETWEEN(SYSDATE, data_admissao) / 12, 1) AS anos,
+CASE
+WHEN salario < 4000 THEN 'Júnior'
+WHEN salario BETWEEN 4000 AND 8000 THEN 'Pleno'
+ELSE 'Sênior'
+END AS categoria
 FROM funcionarios
-ORDER BY salario DESC;</code></pre>
-            </div>
-          </details>
-        </div>
-
-        <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-          <h3 class="font-semibold text-neutral-100 mb-2">Exercício 2: Manipulaçêo de Strings</h3>
-          <p class="text-neutral-300 mb-4">
-            Extraia os 3 primeiros caracteres do nome, converta para maiúsculas e concatene com o ID
-            formatado com zeros à esquerda (6 dígitos) para criar um código único.
-          </p>
-
-          <details class="mt-4">
-            <summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Soluçêo</summary>
-            <div class="mt-4">
-              <pre><code class="language-sql">SELECT
-    id_funcionario,
-    nome,
-    UPPER(SUBSTR(nome, 1, 3)) || LPAD(id_funcionario, 6, '0') AS codigo_unico
-FROM funcionarios;</code></pre>
-            </div>
-          </details>
-        </div>
-
-        <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-          <h3 class="font-semibold text-neutral-100 mb-2">Exercício 3: Análise Temporal</h3>
-          <p class="text-neutral-300 mb-4">
-            Liste funcionários admitidos nos últimos 90 dias, mostrando nome, data de admissêo formatada,
-            dias desde admissêo e o dia da semana da admissêo.
-          </p>
-
-          <details class="mt-4">
-            <summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Soluçêo</summary>
-            <div class="mt-4">
-              <pre><code class="language-sql">SELECT
-    nome,
-    TO_CHAR(data_admissao, 'DD/MM/YYYY') AS data_admissao,
-    ROUND(SYSDATE - data_admissao, 0) AS dias_admitido,
-    TO_CHAR(data_admissao, 'Day') AS dia_semana
+ORDER BY salario DESC;</code></pre></div></details></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="font-semibold text-neutral-100 mb-2">Exercício 2: Manipulação de Strings</h3><p class="text-neutral-300 mb-4">
+Extraia os 3 primeiros caracteres do nome, converta para maiúsculas e concatene com o ID
+formatado com zeros à esquerda (6 dígitos) para criar um código único.
+</p><details class="mt-4"><summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Solução</summary><div class="mt-4"><pre><code class="language-sql">SELECT
+id_funcionario,
+nome,
+UPPER(SUBSTR(nome, 1, 3)) || LPAD(id_funcionario, 6, '0') AS codigo_unico
+FROM funcionarios;</code></pre></div></details></div><div class="bg-dark-800 rounded-xl border border-dark-600 p-6"><h3 class="font-semibold text-neutral-100 mb-2">Exercício 3: Análise Temporal</h3><p class="text-neutral-300 mb-4">
+Liste funcionários admitidos nos últimos 90 dias, mostrando nome, data de admissão formatada,
+dias desde admissão e o dia da semana da admissão.
+</p><details class="mt-4"><summary class="cursor-pointer text-emerald-400 hover:text-emerald-300 font-medium">Ver Solução</summary><div class="mt-4"><pre><code class="language-sql">SELECT
+nome,
+TO_CHAR(data_admissao, 'DD/MM/YYYY') AS data_admissao,
+ROUND(SYSDATE - data_admissao, 0) AS dias_admitido,
+TO_CHAR(data_admissao, 'Day') AS dia_semana
 FROM funcionarios
 WHERE data_admissao >= SYSDATE - 90
-ORDER BY data_admissao DESC;</code></pre>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
+ORDER BY data_admissao DESC;</code></pre></div></details></div></div></section><!-- Action Buttons --><section class="mb-12"><div class="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl border border-emerald-500/30 p-6"><h3 class="text-lg font-semibold mb-4 text-center">Continue sua jornada</h3><div class="flex flex-wrap justify-center gap-4"><a href="index.html" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+Ver Conteúdo Completo
+</a><a href="../index.html" class="px-6 py-3 bg-dark-700 hover:bg-dark-600 text-neutral-100 rounded-lg font-medium transition-colors flex items-center gap-2 border border-dark-600"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+Conteúdo Compacto
+</a></div></div></section><!-- Navigation --><div class="flex justify-between items-center pt-8 border-t border-dark-600"><a href="topico-11.html" class="flex items-center gap-2 text-neutral-400 hover:text-emerald-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg><span>Anterior: TCL</span></a><a href="topico-13.html" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors"><span>Próximo: Agregação e GROUP BY</span><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a></div></main><!-- Footer --><footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12"><div class="max-w-4xl mx-auto px-4 text-center"><p class="text-neutral-500 text-sm">Oracle DBA - Trilha 1: Fundamentos de BD e SQL - Tópico 12</p></div></footer><script>
+hljs.highlightAll();
 
-    <!-- Action Buttons -->
-    <section class="mb-12">
-      <div class="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl border border-emerald-500/30 p-6">
-        <h3 class="text-lg font-semibold mb-4 text-center">Continue sua jornada</h3>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a href="index.html" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-            Ver Conteúdo Completo
-          </a>
-          <a href="../index.html" class="px-6 py-3 bg-dark-700 hover:bg-dark-600 text-neutral-100 rounded-lg font-medium transition-colors flex items-center gap-2 border border-dark-600">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-            </svg>
-            Conteúdo Compacto
-          </a>
-        </div>
-      </div>
-    </section>
+// Theme toggle
+const themeToggleBtn = document.getElementById('theme-toggle');
+const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
 
-    <!-- Navigation -->
-    <div class="flex justify-between items-center pt-8 border-t border-dark-600">
-      <a href="topico-11.html" class="flex items-center gap-2 text-neutral-400 hover:text-emerald-400 transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-        </svg>
-        <span>Anterior: TCL</span>
-      </a>
-      <a href="topico-13.html" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors">
-        <span>Próximo: Agregaçêo e GROUP BY</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-        </svg>
-      </a>
-    </div>
-  </main>
+if (localStorage.getItem('color-theme') === 'light' ||
+(!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+document.documentElement.classList.remove('dark');
+themeToggleDarkIcon.classList.remove('hidden');
+} else {
+document.documentElement.classList.add('dark');
+themeToggleLightIcon.classList.remove('hidden');
+}
 
-  <!-- Footer -->
-  <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 1: Fundamentos de BD e SQL - Tópico 12</p>
-    </div>
-  </footer>
+themeToggleBtn.addEventListener('click', function() {
+themeToggleDarkIcon.classList.toggle('hidden');
+themeToggleLightIcon.classList.toggle('hidden');
 
-  <script>
-    hljs.highlightAll();
-
-    // Theme toggle
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-    if (localStorage.getItem('color-theme') === 'light' ||
-        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-      document.documentElement.classList.remove('dark');
-      themeToggleDarkIcon.classList.remove('hidden');
-    } else {
-      document.documentElement.classList.add('dark');
-      themeToggleLightIcon.classList.remove('hidden');
+if (document.documentElement.classList.contains('dark')) {
+document.documentElement.classList.remove('dark');
+localStorage.setItem('color-theme', 'light');
+} else {
+document.documentElement.classList.add('dark');
+localStorage.setItem('color-theme', 'dark');
+}
+});
+</script><script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
     }
-
-    themeToggleBtn.addEventListener('click', function() {
-      themeToggleDarkIcon.classList.toggle('hidden');
-      themeToggleLightIcon.classList.toggle('hidden');
-
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('color-theme', 'light');
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('color-theme', 'dark');
-      }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body></html>

@@ -1,217 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arquitetura Multitenant | Trilha 3 | Oracle DBA</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#C74634',dark:{900:'#0f172a',800:'#1e293b',700:'#334155',600:'#475569'}}}}}</script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <style>
-    body{font-family:'Inter',sans-serif}
-    .dark body{background-color:#0f172a}
-    /* Light mode - versêo colorida e vibrante */
-    html:not(.dark) body { background-color: #f0fdf4; }
-    html:not(.dark) .bg-dark-900 { background-color: #f0fdf4 !important; }
-    html:not(.dark) .bg-dark-800 { background-color: #ffffff !important; box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-    html:not(.dark) .bg-dark-700 { background-color: #ecfdf5 !important; }
-    html:not(.dark) .bg-dark-700\/50 { background-color: #d1fae5 !important; }
-    html:not(.dark) .border-dark-600 { border-color: #a7f3d0 !important; }
-    html:not(.dark) .border-dark-700 { border-color: #6ee7b7 !important; }
-    html:not(.dark) .text-neutral-100 { color: #064e3b !important; }
-    html:not(.dark) .text-neutral-300 { color: #065f46 !important; }
-    html:not(.dark) .text-neutral-400 { color: #047857 !important; }
-    html:not(.dark) .text-neutral-500 { color: #059669 !important; }
-    /* Navegaçêo no modo claro */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(240, 253, 244, 0.95) !important; }
-    /* Cores das trilhas - vibrantes */
-    html:not(.dark) .text-emerald-400 { color: #047857 !important; }
-    html:not(.dark) .text-cyan-400 { color: #0e7490 !important; }
-    html:not(.dark) .text-purple-400 { color: #7c3aed !important; }
-    html:not(.dark) .text-orange-400 { color: #c2410c !important; }
-    html:not(.dark) .text-red-400 { color: #b91c1c !important; }
-    html:not(.dark) .text-blue-400 { color: #1d4ed8 !important; }
-    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
-    /* Backgrounds coloridos - mais saturados */
-    html:not(.dark) .bg-emerald-500\/20, html:not(.dark) .bg-emerald-900\/20, html:not(.dark) .bg-emerald-900\/30 { background-color: #d1fae5 !important; }
-    html:not(.dark) .bg-cyan-500\/20, html:not(.dark) .bg-cyan-900\/20, html:not(.dark) .bg-cyan-900\/30 { background-color: #cffafe !important; }
-    html:not(.dark) .bg-purple-500\/20, html:not(.dark) .bg-purple-900\/20, html:not(.dark) .bg-purple-900\/30 { background-color: #ede9fe !important; }
-    html:not(.dark) .bg-orange-500\/20, html:not(.dark) .bg-orange-900\/20, html:not(.dark) .bg-orange-900\/30 { background-color: #ffedd5 !important; }
-    html:not(.dark) .bg-red-500\/20, html:not(.dark) .bg-red-900\/20, html:not(.dark) .bg-red-900\/30 { background-color: #fee2e2 !important; }
-    html:not(.dark) .bg-blue-500\/20, html:not(.dark) .bg-blue-900\/20, html:not(.dark) .bg-blue-900\/30 { background-color: #dbeafe !important; }
-    html:not(.dark) .bg-amber-500\/20, html:not(.dark) .bg-amber-900\/20, html:not(.dark) .bg-amber-900\/30 { background-color: #fef3c7 !important; }
-    /* Bordas coloridas - mais fortes */
-    html:not(.dark) .border-emerald-500, html:not(.dark) .border-emerald-500\/30 { border-color: #10b981 !important; }
-    html:not(.dark) .border-cyan-500, html:not(.dark) .border-cyan-500\/30 { border-color: #06b6d4 !important; }
-    html:not(.dark) .border-purple-500, html:not(.dark) .border-purple-500\/30 { border-color: #8b5cf6 !important; }
-    html:not(.dark) .border-orange-500, html:not(.dark) .border-orange-500\/30 { border-color: #f97316 !important; }
-    html:not(.dark) .border-red-500, html:not(.dark) .border-red-500\/30 { border-color: #ef4444 !important; }
-    html:not(.dark) .border-blue-500, html:not(.dark) .border-blue-500\/30 { border-color: #3b82f6 !important; }
-    html:not(.dark) .border-amber-500, html:not(.dark) .border-amber-500\/30 { border-color: #6C67BD !important; }
-    /* Gradientes no modo claro */
-    html:not(.dark) .from-emerald-900\/30 { --tw-gradient-from: #d1fae5 !important; }
-    html:not(.dark) .from-cyan-900\/30 { --tw-gradient-from: #cffafe !important; }
-    html:not(.dark) .from-purple-900\/30 { --tw-gradient-from: #ede9fe !important; }
-    html:not(.dark) .from-orange-900\/30 { --tw-gradient-from: #ffedd5 !important; }
-    html:not(.dark) .from-red-900\/30 { --tw-gradient-from: #fee2e2 !important; }
-    html:not(.dark) .from-blue-900\/30 { --tw-gradient-from: #dbeafe !important; }
-    html:not(.dark) .from-amber-900\/30 { --tw-gradient-from: #fef3c7 !important; }
-    html:not(.dark) .to-dark-800 { --tw-gradient-to: #ffffff !important; }
-    /* Botões no modo claro */
-    html:not(.dark) .bg-emerald-600 { background-color: #059669 !important; }
-    html:not(.dark) .bg-cyan-600 { background-color: #0891b2 !important; }
-    html:not(.dark) .bg-purple-600 { background-color: #7c3aed !important; }
-    html:not(.dark) .bg-orange-600 { background-color: #ea580c !important; }
-    html:not(.dark) .bg-red-600 { background-color: #dc2626 !important; }
-    html:not(.dark) .bg-blue-600 { background-color: #2563eb !important; }
-    html:not(.dark) .bg-amber-600 { background-color: #d97706 !important; }
-    pre code{border-radius:.5rem}
-    .hljs{background:#1e293b!important;padding:1.5rem!important}
-  
-/* === ARCKHÉ Responsive === */
-@media (max-width: 768px) {
-    body { font-size: 15px; }
-    .wrap, .container, .maxw { padding: 0 1rem; }
-    h1 { font-size: 1.8rem; }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .nav, .menu { flex-wrap: wrap; }
-    .btn, .cta { width: 100%; text-align: center; }
-    .hero, .banner { padding: 2rem 1rem; }
-    table { display: block; overflow-x: auto; }
-    pre { font-size: 0.8rem; overflow-x: auto; }
-    img, video { max-width: 100%; height: auto; }
-}
-@media (max-width: 480px) {
-    body { font-size: 14px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.2rem; }
-    .grid, .cols { grid-template-columns: 1fr; }
-    .btn, .cta { padding: 0.7rem 1rem; }
-}
-@media (min-width: 1200px) {
-    .wrap, .container { max-width: 1100px; margin: 0 auto; }
-}
-/* Viewport meta (se não existir) */
-
-</style>
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen">
-  <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4 h-16 flex justify-between items-center">
-      <a href="../../../index.html" class="flex items-center space-x-3">
-        <span class="text-2xl">🗄️</span>
-        <span class="text-xl font-bold text-primary">Oracle DBA</span>
-      </a>
-    </div>
-  </nav>
-
-  <header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600">
-    <div class="max-w-4xl mx-auto px-4">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
-          <span class="text-2xl font-bold text-purple-400">4</span>
-        </div>
-        <div>
-          <h1 class="text-2xl font-bold">Arquitetura Multitenant (CDB/PDB)</h1>
-          <p class="text-neutral-400">Container Database, Pluggable Databases, gestêo e benefícios</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-4xl mx-auto px-4 py-8">
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📖</span></div>
-        <h2 class="text-xl font-bold text-purple-400">Definiçêo</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">O que é Multitenant?</h3>
-        <p class="text-neutral-300 mb-4">
-          <strong class="text-purple-400">Multitenant Architecture</strong> (introduzida no Oracle 12c) permite
-          consolidar múltiplos bancos de dados em um único <strong>Container Database (CDB)</strong>.
-          Cada banco é uma <strong>Pluggable Database (PDB)</strong> completamente isolada mas compartilhando
-          processos de background e memória (SGA).
-        </p>
-
-        <div class="space-y-4">
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">CDB (Container Database)</h4>
-            <p class="text-neutral-300 text-sm">
-              O banco "pai" que gerencia os recursos globais. Contém:<br>
-              <strong>CDB$ROOT:</strong> Container raiz com dicionário de dados do CDB<br>
-              <strong>PDB$SEED:</strong> Template para criar novos PDBs<br>
-              <strong>PDBs:</strong> Bancos plugáveis (até 4.096 por CDB no 21c)
-            </p>
-          </div>
-
-          <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 class="font-semibold text-purple-400 mb-2">PDB (Pluggable Database)</h4>
-            <p class="text-neutral-300 text-sm">
-              Banco auto-contido com seus próprios objetos, usuários e esquemas.
-              Comporta-se como banco tradicional mas compartilha infraestrutura do CDB.
-              Pode ser plugged/unplugged facilmente entre CDBs.
-            </p>
-          </div>
-
-          <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500">
-            <h4 class="font-semibold text-emerald-400 mb-2">Benefícios</h4>
-            <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1">
-              <li>Reduçêo de overhead: 1 SGA/PGA para N bancos</li>
-              <li>Patching/Upgrade centralizado (apenas CDB)</li>
-              <li>Clonagem rápida de PDBs (minutos vs horas)</li>
-              <li>Portabilidade: plug/unplug entre servidores</li>
-              <li>Consolidaçêo: reduz hardware e custos de licenciamento</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Comparaçêo: Non-CDB vs CDB</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-sm">
-            <thead><tr class="bg-purple-900/30">
-              <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">Aspecto</th>
-              <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">Non-CDB (Tradicional)</th>
-              <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">CDB/PDB (Multitenant)</th>
-            </tr></thead>
-            <tbody class="text-neutral-300">
-              <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Instâncias</td>
-              <td class="border border-dark-600 px-4 py-2">1 por banco</td>
-              <td class="border border-dark-600 px-4 py-2">1 para múltiplos bancos</td></tr>
-              <tr class="bg-dark-700/50"><td class="border border-dark-600 px-4 py-2 font-semibold">Memória</td>
-              <td class="border border-dark-600 px-4 py-2">SGA duplicada por banco</td>
-              <td class="border border-dark-600 px-4 py-2">SGA compartilhada</td></tr>
-              <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Patching</td>
-              <td class="border border-dark-600 px-4 py-2">Cada banco separadamente</td>
-              <td class="border border-dark-600 px-4 py-2">Uma vez no CDB</td></tr>
-              <tr class="bg-dark-700/50"><td class="border border-dark-600 px-4 py-2 font-semibold">Backup</td>
-              <td class="border border-dark-600 px-4 py-2">Por banco</td>
-              <td class="border border-dark-600 px-4 py-2">CDB completo ou PDB individual</td></tr>
-              <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Clonagem</td>
-              <td class="border border-dark-600 px-4 py-2">Lento (horas)</td>
-              <td class="border border-dark-600 px-4 py-2">Rápido (minutos)</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div>
-        <h2 class="text-xl font-bold text-emerald-400">Aplicaçêo Prática</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Criando um CDB</h3>
-        <pre><code class="language-bash"># Usando DBCA em silent mode para criar CDB
+<!DOCTYPE html> <html lang="pt-BR" class="dark"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Arquitetura Multitenant | Trilha 3 | Oracle DBA</title> <script src="https://cdn.tailwindcss.com"></script> <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#C74634',dark:{900:'#0f172a',800:'#1e293b',700:'#334155',600:'#475569'}}}}}</script> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"> <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script> <style>body{font-family:Inter,sans-serif}.dark body{background-color:#0f172a}html:not(.dark) body{background-color:#f0fdf4}html:not(.dark) .bg-dark-900{background-color:#f0fdf4!important}html:not(.dark) .bg-dark-800{background-color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.1)!important}html:not(.dark) .bg-dark-700{background-color:#ecfdf5!important}html:not(.dark) .bg-dark-700\/50{background-color:#d1fae5!important}html:not(.dark) .border-dark-600{border-color:#a7f3d0!important}html:not(.dark) .border-dark-700{border-color:#6ee7b7!important}html:not(.dark) .text-neutral-100{color:#064e3b!important}html:not(.dark) .text-neutral-300{color:#065f46!important}html:not(.dark) .text-neutral-400{color:#047857!important}html:not(.dark) .text-neutral-500{color:#059669!important}html:not(.dark) .bg-dark-900\/95{background-color:rgba(240,253,244,.95)!important}html:not(.dark) .text-emerald-400{color:#047857!important}html:not(.dark) .text-cyan-400{color:#0e7490!important}html:not(.dark) .text-purple-400{color:#7c3aed!important}html:not(.dark) .text-orange-400{color:#c2410c!important}html:not(.dark) .text-red-400{color:#b91c1c!important}html:not(.dark) .text-blue-400{color:#1d4ed8!important}html:not(.dark) .text-amber-400{color:#b45309!important}html:not(.dark) .bg-emerald-500\/20,html:not(.dark) .bg-emerald-900\/20,html:not(.dark) .bg-emerald-900\/30{background-color:#d1fae5!important}html:not(.dark) .bg-cyan-500\/20,html:not(.dark) .bg-cyan-900\/20,html:not(.dark) .bg-cyan-900\/30{background-color:#cffafe!important}html:not(.dark) .bg-purple-500\/20,html:not(.dark) .bg-purple-900\/20,html:not(.dark) .bg-purple-900\/30{background-color:#ede9fe!important}html:not(.dark) .bg-orange-500\/20,html:not(.dark) .bg-orange-900\/20,html:not(.dark) .bg-orange-900\/30{background-color:#ffedd5!important}html:not(.dark) .bg-red-500\/20,html:not(.dark) .bg-red-900\/20,html:not(.dark) .bg-red-900\/30{background-color:#fee2e2!important}html:not(.dark) .bg-blue-500\/20,html:not(.dark) .bg-blue-900\/20,html:not(.dark) .bg-blue-900\/30{background-color:#dbeafe!important}html:not(.dark) .bg-amber-500\/20,html:not(.dark) .bg-amber-900\/20,html:not(.dark) .bg-amber-900\/30{background-color:#fef3c7!important}html:not(.dark) .border-emerald-500,html:not(.dark) .border-emerald-500\/30{border-color:#10b981!important}html:not(.dark) .border-cyan-500,html:not(.dark) .border-cyan-500\/30{border-color:#06b6d4!important}html:not(.dark) .border-purple-500,html:not(.dark) .border-purple-500\/30{border-color:#8b5cf6!important}html:not(.dark) .border-orange-500,html:not(.dark) .border-orange-500\/30{border-color:#f97316!important}html:not(.dark) .border-red-500,html:not(.dark) .border-red-500\/30{border-color:#ef4444!important}html:not(.dark) .border-blue-500,html:not(.dark) .border-blue-500\/30{border-color:#3b82f6!important}html:not(.dark) .border-amber-500,html:not(.dark) .border-amber-500\/30{border-color:#6c67bd!important}html:not(.dark) .from-emerald-900\/30{--tw-gradient-from:#d1fae5!important}html:not(.dark) .from-cyan-900\/30{--tw-gradient-from:#cffafe!important}html:not(.dark) .from-purple-900\/30{--tw-gradient-from:#ede9fe!important}html:not(.dark) .from-orange-900\/30{--tw-gradient-from:#ffedd5!important}html:not(.dark) .from-red-900\/30{--tw-gradient-from:#fee2e2!important}html:not(.dark) .from-blue-900\/30{--tw-gradient-from:#dbeafe!important}html:not(.dark) .from-amber-900\/30{--tw-gradient-from:#fef3c7!important}html:not(.dark) .to-dark-800{--tw-gradient-to:#ffffff!important}html:not(.dark) .bg-emerald-600{background-color:#059669!important}html:not(.dark) .bg-cyan-600{background-color:#0891b2!important}html:not(.dark) .bg-purple-600{background-color:#7c3aed!important}html:not(.dark) .bg-orange-600{background-color:#ea580c!important}html:not(.dark) .bg-red-600{background-color:#dc2626!important}html:not(.dark) .bg-blue-600{background-color:#2563eb!important}html:not(.dark) .bg-amber-600{background-color:#d97706!important}pre code{border-radius:.5rem}.hljs{background:#1e293b!important;padding:1.5rem!important}@media (max-width:768px){body{font-size:15px}.container,.maxw,.wrap{padding:0 1rem}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.menu,.nav{flex-wrap:wrap}.btn,.cta{width:100%;text-align:center}.banner,.hero{padding:2rem 1rem}table{display:block;overflow-x:auto}pre{font-size:.8rem;overflow-x:auto}img,video{max-width:100%;height:auto}}@media (max-width:480px){body{font-size:14px}h1{font-size:1.5rem}h2{font-size:1.2rem}.cols,.grid{grid-template-columns:1fr}.btn,.cta{padding:.7rem 1rem}}@media (min-width:1200px){.container,.wrap{max-width:1100px;margin:0 auto}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body class="bg-dark-900 text-neutral-100 min-h-screen"> <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"> <div class="max-w-4xl mx-auto px-4 h-16 flex justify-between items-center"> <a href="../../../index.html" class="flex items-center space-x-3"> <span class="text-2xl">🗄️</span> <span class="text-xl font-bold text-primary">Oracle DBA</span> </a> </div> </nav> <header class="bg-gradient-to-r from-purple-900/30 to-dark-800 py-8 border-b border-dark-600"> <div class="max-w-4xl mx-auto px-4"> <div class="flex items-center gap-4"> <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center"> <span class="text-2xl font-bold text-purple-400">4</span> </div> <div> <h1 class="text-2xl font-bold">Arquitetura Multitenant (CDB/PDB)</h1> <p class="text-neutral-400">Container Database, Pluggable Databases, gestão e benefícios</p> </div> </div> </div> </header> <main class="max-w-4xl mx-auto px-4 py-8"> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">📖</span></div> <h2 class="text-xl font-bold text-purple-400">Definição</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">O que é Multitenant?</h3> <p class="text-neutral-300 mb-4"> <strong class="text-purple-400">Multitenant Architecture</strong> (introduzida no Oracle 12c) permite consolidar múltiplos bancos de dados em um único <strong>Container Database (CDB)</strong>. Cada banco é uma <strong>Pluggable Database (PDB)</strong> completamente isolada mas compartilhando processos de background e memória (SGA). </p> <div class="space-y-4"> <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"> <h4 class="font-semibold text-purple-400 mb-2">CDB (Container Database)</h4> <p class="text-neutral-300 text-sm"> O banco "pai" que gerencia os recursos globais. Contém:<br> <strong>CDB$ROOT:</strong> Container raiz com dicionário de dados do CDB<br> <strong>PDB$SEED:</strong> Template para criar novos PDBs<br> <strong>PDBs:</strong> Bancos plugáveis (até 4.096 por CDB no 21c) </p> </div> <div class="bg-purple-900/20 rounded-lg p-4 border-l-4 border-purple-500"> <h4 class="font-semibold text-purple-400 mb-2">PDB (Pluggable Database)</h4> <p class="text-neutral-300 text-sm"> Banco auto-contido com seus próprios objetos, usuários e esquemas. Comporta-se como banco tradicional mas compartilha infraestrutura do CDB. Pode ser plugged/unplugged facilmente entre CDBs. </p> </div> <div class="bg-emerald-900/20 rounded-lg p-4 border-l-4 border-emerald-500"> <h4 class="font-semibold text-emerald-400 mb-2">Benefícios</h4> <ul class="list-disc list-inside text-neutral-300 text-sm space-y-1"> <li>Redução de overhead: 1 SGA/PGA para N bancos</li> <li>Patching/Upgrade centralizado (apenas CDB)</li> <li>Clonagem rápida de PDBs (minutos vs horas)</li> <li>Portabilidade: plug/unplug entre servidores</li> <li>Consolidação: reduz hardware e custos de licenciamento</li> </ul> </div> </div> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">Comparação: Non-CDB vs CDB</h3> <div class="overflow-x-auto"> <table class="w-full border-collapse text-sm"> <thead><tr class="bg-purple-900/30"> <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">Aspecto</th> <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">Non-CDB (Tradicional)</th> <th class="border border-dark-600 px-4 py-2 text-left text-purple-400">CDB/PDB (Multitenant)</th> </tr></thead> <tbody class="text-neutral-300"> <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Instâncias</td> <td class="border border-dark-600 px-4 py-2">1 por banco</td> <td class="border border-dark-600 px-4 py-2">1 para múltiplos bancos</td></tr> <tr class="bg-dark-700/50"><td class="border border-dark-600 px-4 py-2 font-semibold">Memória</td> <td class="border border-dark-600 px-4 py-2">SGA duplicada por banco</td> <td class="border border-dark-600 px-4 py-2">SGA compartilhada</td></tr> <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Patching</td> <td class="border border-dark-600 px-4 py-2">Cada banco separadamente</td> <td class="border border-dark-600 px-4 py-2">Uma vez no CDB</td></tr> <tr class="bg-dark-700/50"><td class="border border-dark-600 px-4 py-2 font-semibold">Backup</td> <td class="border border-dark-600 px-4 py-2">Por banco</td> <td class="border border-dark-600 px-4 py-2">CDB completo ou PDB individual</td></tr> <tr><td class="border border-dark-600 px-4 py-2 font-semibold">Clonagem</td> <td class="border border-dark-600 px-4 py-2">Lento (horas)</td> <td class="border border-dark-600 px-4 py-2">Rápido (minutos)</td></tr> </tbody> </table> </div> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">🛠️</span></div> <h2 class="text-xl font-bold text-emerald-400">Aplicação Prática</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">Criando um CDB</h3> <pre><code class="language-bash"># Usando DBCA em silent mode para criar CDB
 dbca -silent \
   -createDatabase \
   -templateName General_Purpose.dbc \
@@ -225,12 +43,7 @@ dbca -silent \
   -systemPassword Welcome1 \
   -storageType FS \
   -datafileDestination /u01/app/oracle/oradata \
-  -characterSet AL32UTF8</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Gerenciando PDBs</h3>
-        <pre><code class="language-sql">-- Conectar ao CDB
+  -characterSet AL32UTF8</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">Gerenciando PDBs</h3> <pre><code class="language-sql">-- Conectar ao CDB
 CONNECT sys/Welcome1@orcl AS SYSDBA
 
 -- Ver todos os containers
@@ -254,12 +67,7 @@ ALTER SESSION SET CONTAINER = pdb2;
 ALTER PLUGGABLE DATABASE pdb2 CLOSE IMMEDIATE;
 
 -- Excluir PDB
-DROP PLUGGABLE DATABASE pdb2 INCLUDING DATAFILES;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Clonagem de PDB</h3>
-        <pre><code class="language-sql">-- Clonar PDB local (mesmo CDB)
+DROP PLUGGABLE DATABASE pdb2 INCLUDING DATAFILES;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">Clonagem de PDB</h3> <pre><code class="language-sql">-- Clonar PDB local (mesmo CDB)
 -- PDB origem deve estar em READ ONLY
 ALTER PLUGGABLE DATABASE pdb1 CLOSE IMMEDIATE;
 ALTER PLUGGABLE DATABASE pdb1 OPEN READ ONLY;
@@ -279,12 +87,7 @@ CREATE PLUGGABLE DATABASE pdb_remote_clone
 
 -- Snapshot cloning (instantâneo com storage CoW)
 CREATE PLUGGABLE DATABASE pdb_snap
-  FROM pdb1 SNAPSHOT COPY;</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6">
-        <h3 class="text-lg font-semibold mb-4">Plug/Unplug PDB</h3>
-        <pre><code class="language-sql">-- Unplug PDB (gera XML manifest)
+  FROM pdb1 SNAPSHOT COPY;</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6 mb-6"> <h3 class="text-lg font-semibold mb-4">Plug/Unplug PDB</h3> <pre><code class="language-sql">-- Unplug PDB (gera XML manifest)
 ALTER PLUGGABLE DATABASE pdb1 CLOSE IMMEDIATE;
 ALTER PLUGGABLE DATABASE pdb1 UNPLUG INTO '/tmp/pdb1.xml';
 DROP PLUGGABLE DATABASE pdb1 KEEP DATAFILES;
@@ -313,14 +116,9 @@ CREATE PLUGGABLE DATABASE pdb1
 
 ALTER PLUGGABLE DATABASE pdb1 OPEN;
 
--- Executar script de correçêo se necessário
+-- Executar script de correção se necessário
 ALTER SESSION SET CONTAINER = pdb1;
-@?/rdbms/admin/noncdb_to_pdb.sql</code></pre>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <h3 class="text-lg font-semibold mb-4">Usuários Common vs Local</h3>
-        <pre><code class="language-sql">-- Common User (existe em todos os PDBs, prefixo C##)
+@?/rdbms/admin/noncdb_to_pdb.sql</code></pre> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <h3 class="text-lg font-semibold mb-4">Usuários Common vs Local</h3> <pre><code class="language-sql">-- Common User (existe em todos os PDBs, prefixo C##)
 -- Criar no CDB$ROOT
 ALTER SESSION SET CONTAINER = CDB$ROOT;
 CREATE USER c##admin IDENTIFIED BY Welcome1 CONTAINER=ALL;
@@ -360,60 +158,45 @@ END;
 /
 
 -- Ativar plano
-ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = 'cdb_plan';</code></pre>
-      </div>
-    </section>
-
-    <section class="mb-12">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div>
-        <h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2>
-      </div>
-
-      <div class="bg-dark-800 rounded-xl border border-dark-600 p-6">
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Criar e Gerenciar CDB/PDB</h4>
-              <p class="text-neutral-400 text-sm">Criar, abrir, fechar e excluir PDBs</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Clonar PDBs</h4>
-              <p class="text-neutral-400 text-sm">Snapshot e remote cloning</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Plug/Unplug</h4>
-              <p class="text-neutral-400 text-sm">Migrar PDBs entre CDBs</p></div></div>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Gerenciar Usuários</h4>
-              <p class="text-neutral-400 text-sm">Common vs Local users</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Resource Manager</h4>
-              <p class="text-neutral-400 text-sm">Limitar recursos por PDB</p></div></div>
-            <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span>
-              <div><h4 class="font-semibold">Troubleshooting</h4>
-              <p class="text-neutral-400 text-sm">Resolver problemas de compatibilidade</p></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="flex justify-between items-center pt-8 border-t border-dark-600">
-      <a href="topico-3.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-        <span>Anterior</span></a>
-      <a href="topico-5.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300">
-        <span>Próximo</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a>
-    </div>
-  </main>
-
-  <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12">
-    <div class="max-w-4xl mx-auto px-4 text-center">
-      <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3 - Tópico 4</p>
-    </div>
-  </footer>
-
-  <script>hljs.highlightAll();</script>
-</body>
-</html>
+ALTER SYSTEM SET RESOURCE_MANAGER_PLAN = 'cdb_plan';</code></pre> </div> </section> <section class="mb-12"> <div class="flex items-center gap-3 mb-6"> <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center"><span class="text-xl">✅</span></div> <h2 class="text-xl font-bold text-cyan-400">Resultado Esperado</h2> </div> <div class="bg-dark-800 rounded-xl border border-dark-600 p-6"> <div class="grid md:grid-cols-2 gap-4"> <div class="space-y-3"> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Criar e Gerenciar CDB/PDB</h4> <p class="text-neutral-400 text-sm">Criar, abrir, fechar e excluir PDBs</p></div></div> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Clonar PDBs</h4> <p class="text-neutral-400 text-sm">Snapshot e remote cloning</p></div></div> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Plug/Unplug</h4> <p class="text-neutral-400 text-sm">Migrar PDBs entre CDBs</p></div></div> </div> <div class="space-y-3"> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Gerenciar Usuários</h4> <p class="text-neutral-400 text-sm">Common vs Local users</p></div></div> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Resource Manager</h4> <p class="text-neutral-400 text-sm">Limitar recursos por PDB</p></div></div> <div class="flex items-start gap-3"><span class="text-purple-400 mt-1">✓</span> <div><h4 class="font-semibold">Troubleshooting</h4> <p class="text-neutral-400 text-sm">Resolver problemas de compatibilidade</p></div></div> </div> </div> </div> </section> <div class="flex justify-between items-center pt-8 border-t border-dark-600"> <a href="topico-3.html" class="flex items-center gap-2 text-neutral-400 hover:text-purple-400"> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg> <span>Anterior</span></a> <a href="topico-5.html" class="flex items-center gap-2 text-purple-400 hover:text-purple-300"> <span>Próximo</span> <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a> </div> </main> <footer class="bg-dark-900 border-t border-dark-700 py-8 mt-12"> <div class="max-w-4xl mx-auto px-4 text-center"> <p class="text-neutral-500 text-sm">Oracle DBA - Trilha 3 - Tópico 4</p> </div> </footer> <script>hljs.highlightAll();</script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
