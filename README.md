@@ -1,25 +1,25 @@
-[![arckhe-dba-fo — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-dba-fo/)
-
 # arckhe-dba-fo — ARCKHÉ AI
 
-Conteúdo do ecossistema **ARCKHÉ AI** publicado neste repositório.
+[![arckhe-dba-fo](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-dba-fo/)
 
-**URL:** https://linnoff88-dev.github.io/arckhe-dba-fo/
+**Conteúdo completo:** [https://linnoff88-dev.github.io/arckhe-dba-fo/](https://linnoff88-dev.github.io/arckhe-dba-fo/)
 
-## Estrutura
+## O que há neste repositório
 
-| Pasta | Conteúdo |
-|---|---|
-| `assets/` | Conteúdo publicado |
-| `doc/` | Conteúdo publicado |
-| `ref/` | Conteúdo publicado |
-| `trilhas/` | Conteúdo publicado |
+- `assets`
+- `doc`
+- `index.html`
+- `ref`
+- `trilhas`
 
-## Navegação
+## Na mesma família (N13)
 
-- [Página publicada](https://linnoff88-dev.github.io/arckhe-dba-fo/)
-- [Repositório](https://github.com/linnoff88-dev/arckhe-dba-fo)
+Outros projetos do núcleo **N13** — Educação ARCKHÉ (cursos temáticos avulsos):
+
+- [curso-monetizacao](https://linnoff88-dev.github.io/arckhe-curso-monetizacao/guia/)
+- [do-prompt-ao-papel](https://linnoff88-dev.github.io/arckhe-do-prompt-ao-papel/guia/)
+- [curso-cinema-ia](https://linnoff88-dev.github.io/arckhe-curso-cinema-ia/guia/)
 
 ---
 
-ARCKHÉ AI · [linnoff88-dev/arckhe-dba-fo](https://github.com/linnoff88-dev/arckhe-dba-fo)
+ARCKHÉ AI · [arckhe-dba-fo](https://github.com/linnoff88-dev/arckhe-dba-fo)
